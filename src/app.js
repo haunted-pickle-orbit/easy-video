@@ -146,7 +146,7 @@ async function posters(){
    if(!shot||id!==job)continue;
    const cv=document.createElement('canvas');
    cv.width=180;cv.height=shot.canvas.height;
-   drawFrame(cv.getContext('2d'),shot.canvas,{...c,caption:''});
+   drawFrame(cv.getContext('2d',{willReadFrequently:true}),shot.canvas,{...c,caption:''});
    tile.src=cv.toDataURL('image/jpeg',.8);
    const choice=$('[data-export-index="'+i+'"] img');
    if(choice&&tile.isConnected)choice.src=tile.src;
@@ -202,7 +202,7 @@ function split(){
  const c=current();if(!allowLeave())return;
  if(pos-c.start<min||c.end-pos<min)return notify('请先停在片段中间。');
  replace([{...c,end:pos,hold:0,anchor:c.anchor<pos?c.anchor:undefined},{...c,start:pos,fadeIn:false,anchor:c.anchor>=pos?c.anchor:undefined}],1);
- notify('已分开。点「导出」，可以分段保存，也可以合成一个视频。');
+ notify('已分开。点「'+(albumApp?'存相册':'导出')+'」，可以分段保存，也可以合成一个视频。');
 }
 function move(d){
  if(!allowLeave())return;
@@ -215,6 +215,8 @@ function restore(){
  $('#export').disabled=false;select(saved.index,saved);dirty=true;
 }
 async function inspect(file,demo,signal){
+ file=await normalizeAvc(file);
+ if(signal.aborted)throw new DOMException('已取消','AbortError');
  const M=Mediabunny;
  const input=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(file)});
  const abort=()=>new DOMException('已取消','AbortError');
@@ -362,9 +364,12 @@ function showGuide(){
  stop();
  dialog('想剪到哪儿，点到哪儿','<p><b>1　找位置</b><br>播放到附近，按暂停。停晚了点 −0.1 秒，停早了点 +0.1 秒。还想更准，按上一帧或下一帧。也可以点时间，直接跳转。</p>'+
  '<p><b>2　从开头截 30 秒</b><br>点「设为开头」，再点「30 秒」，结尾自动选好。也可以点「自定义」填秒数，或照常手动设结尾。试听后点「保留这段」或「删除这段」。</p>'+
- '<p><b>3　加大字幕</b><br>点顶部「加字幕」，输入文字。点「大号」或「特大」看效果，满意后点「完成」。修改后可以点顶部箭头撤销。</p>'+
+ '<p><b>3　换花字和字号</b><br>点顶部「加字幕」，输入文字。选「大号」或「特大」，再点「暖阳」「水墨」等花字看效果。点「完成」后，字幕会一起导出。点顶部箭头可以撤销。</p>'+
  '<p><b>4　接成一条</b><br>可以选多条视频，点缩略图再前移、后移。想接同一动作，在每段暂停并标记想留的画面，再点「逐帧找接点」。若是对话，请优先保留完整句子。</p>'+
- '<p><b>5　试听后保存</b><br>试听接缝会播放切点两边的画面和原声。配乐请在预览全部时听。点「导出」后，可以分别选第 1 段、第 2 段，也可以选「合成 1 个视频」。准备好后还要点「保存」。</p><p><b>6　保存到哪里了？</b><br>先查浏览器的下载记录，或在手机「文件管理」里搜「昊好剪」。关闭页面前，请确认文件能打开。</p><button id="got" class="green">知道了</button>');
+ '<p><b>5　试听后保存</b><br>试听接缝会播放切点两边的画面和原声。配乐请在预览全部时听。点「'+(albumApp?'存相册':'导出')+'」后，可以分别选第 1 段、第 2 段，也可以选「合成 1 个视频」。'+
+ (albumApp?'选好后会自动保存，等待「已存入相册」再离开。</p><p><b>6　保存到哪里了？</b><br>去手机相册的「昊好剪」里看。旧版下载可以在首页点「把下载过的视频存进相册」。':
+ '准备好后还要点绿色「保存」。</p><p><b>6　保存到哪里了？</b><br>在刚才用的浏览器点「菜单」→「下载」或「下载管理」，不用百度搜索。关闭页面前，请确认文件能打开。')+
+ '</p><button id="got" class="green">知道了</button>');
  bind('got',()=>modal.close());
 }
 function anchor(){
@@ -400,8 +405,19 @@ async function renderMovie(parts,quick=false,part=-1){
  try{
   try{lock=await navigator.wakeLock?.request('screen')}catch{}
   const soundtrack=part>0&&music?{...music,offset:duration(clips.slice(0,part))}:music;
-  const file=await exportMovie({clips:parts,width,height,...task,music:quick?null:soundtrack});
-  return {url:URL.createObjectURL(file),file};
+  // Use the finished first frame, including the title, rather than a strip thumbnail.
+  let poster='';
+  const cover=frame=>{
+   const cv=document.createElement('canvas'),k=Math.min(1,900/Math.max(width,height));
+   cv.width=Math.max(1,Math.round(width*k));cv.height=Math.max(1,Math.round(height*k));
+   try{
+    cv.getContext('2d').drawImage(frame,0,0,cv.width,cv.height);
+    poster=cv.toDataURL('image/jpeg',.93);
+   }catch{/* A missing poster should never stop an export. */}
+   finally{cv.width=cv.height=0}
+  };
+  const file=await exportMovie({clips:parts,width,height,...task,music:quick?null:soundtrack,onCover:quick?null:cover});
+  return {url:URL.createObjectURL(file),file,poster};
  }finally{cancel=null;if(lock)lock.release().catch(()=>{})}
 }
 async function seam(){
@@ -416,6 +432,20 @@ async function seam(){
 modal.addEventListener('close',()=>{if(!modal.open&&modal.querySelector('video'))modal.innerHTML=''});
 bind('findVideos',showDownloads);
 $('#findVideos').hidden=false;
+if(!albumApp)initShelf();
+if(albumApp){
+ document.body.classList.add('albumMode');
+ $('#export').textContent='存相册';
+ $('#recoverVideo').hidden=false;
+ bind('recoverVideo',()=>window.HaoAlbum.recover());
+ window.haoBack=()=>{
+  if(writingFile)return true;
+  if(cancel){if($('#cancel'))cancel.abort();return true}
+  if(modal.open){modal.close();return true}
+  if(!v.paused){stop();return true}
+  return false;
+ };
+}else if(/Android/i.test(navigator.userAgent))$('#androidApp').hidden=false;
 bind('sharp',()=>{
  stop();
  const c=current();let chosen=c.sharp??0;
@@ -473,6 +503,7 @@ function fromPlan(text,items){
   if(Number.isFinite(r.hold))x.hold=clamp(r.hold,0,2);
   if(typeof r.caption==='string')x.caption=r.caption.slice(0,36);
   if(Number.isInteger(r.captionSize)&&r.captionSize>=0&&r.captionSize<=3)x.captionSize=r.captionSize;
+  if(r.captionStyle!==undefined)x.captionStyle=Edit.captionStyle(r.captionStyle);
   return x;
  });
 }

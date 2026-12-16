@@ -62,15 +62,20 @@ function captionFields(c){
   '<label>字幕内容（本段一直显示）<input id="caption" maxlength="36" value="'+esc(c.caption)+'" placeholder="在这里输入字幕"></label>'+
   '<div>字幕大小</div><div class="sizeButtons" role="group" aria-label="字幕大小">'+
   ['小号','中号','大号','特大'].map((text,i)=>'<button data-caption-size="'+i+'">'+text+'</button>').join('')+'</div>'+
-  (clips.length>1?'<label id="allLabel"><input type="checkbox" id="captionAll">所有片段用这个字号</label>':'');
+  '<div class="styleTitle">花字样式</div><div class="styleButtons" role="group" aria-label="花字样式">'+
+  Object.entries(Edit.captionStyles).map(([key,name])=>'<button data-caption-style="'+key+'" aria-label="'+name+'">'+
+   '<canvas width="360" height="180" aria-hidden="true">'+name+'</canvas></button>').join('')+'</div>'+
+  (clips.length>1?'<div class="captionBatch"><span>所有片段</span>'+
+   '<label><input type="checkbox" id="captionAll" aria-label="所有片段用这个字号">同一字号</label>'+
+   '<label><input type="checkbox" id="styleAll" aria-label="所有片段用这个花字">同一花字</label></div>':'');
 }
 function editCaption(c){
- let captionSize=c.captionSize??2;
+ let captionSize=c.captionSize??2,captionStyle=Edit.captionStyle(c.captionStyle);
  const cv=$('#captionPreview'), cc=cv.getContext('2d',{willReadFrequently:true});
  const input=$('#caption'),rot=$('#rot'),uncrop=$('#uncrop');
- const buttons=$$('[data-caption-size]');
+ const buttons=$$('[data-caption-size]'),styles=$$('[data-caption-style]');
  function draft(){
-  return {...c,caption:input.value.trim(),captionSize,rotation:rot?+rot.value:c.rotation,alignment:uncrop?.checked?null:c.alignment};
+  return {...c,caption:input.value.trim(),captionSize,captionStyle,rotation:rot?+rot.value:c.rotation,alignment:uncrop?.checked?null:c.alignment};
  }
  function repaint(){
   if(!modal.open||!cv.isConnected)return;
@@ -85,6 +90,16 @@ function editCaption(c){
   repaint();
  }
  buttons.forEach((btn,i)=>btn.onclick=()=>chooseSize(i));
+ for(const btn of styles){
+  const key=btn.dataset.captionStyle;
+  Edit.drawStyleSample(btn.querySelector('canvas').getContext('2d'),key);
+  btn.setAttribute('aria-pressed',key===captionStyle);
+  btn.onclick=()=>{
+   captionStyle=key;
+   styles.forEach(b=>b.setAttribute('aria-pressed',b===btn));
+   repaint();
+  };
+ }
  input.oninput=repaint;
  if(rot)rot.onchange=repaint;
  if(uncrop)uncrop.onchange=repaint;
@@ -97,7 +112,10 @@ function editCaption(c){
  chooseSize(captionSize);
  return function saveCaption(){
   remember();
-  if($('#captionAll')?.checked)clips=clips.map(s=>({...s,captionSize}));
+  const shared={};
+  if($('#captionAll')?.checked)shared.captionSize=captionSize;
+  if($('#styleAll')?.checked)shared.captionStyle=captionStyle;
+  if(Object.keys(shared).length)clips=clips.map(s=>({...s,...shared}));
   clips[index]=draft();
  };
 }

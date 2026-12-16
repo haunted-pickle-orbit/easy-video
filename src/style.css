@@ -109,8 +109,23 @@ dialog #caption{font-size:18px;height:48px}
 .sizeButtons button:nth-child(1){font-size:15px}
 .sizeButtons button:nth-child(3){font-size:19px}
 .sizeButtons button:nth-child(4){font-size:21px}
-#allLabel{display:flex;align-items:center;min-height:42px;margin:4px 0}
-#captionAll{width:20px;height:20px;margin:0 7px 0 0;accent-color:var(--green)}
+.styleTitle{margin:10px 0 6px}
+.styleButtons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.styleButtons button{position:relative;min-height:49px;padding:0;border:1px solid #c8d3cc;background:#f6f5f0;-webkit-tap-highlight-color:transparent}
+.styleButtons canvas{width:100%;max-width:100px;pointer-events:none}
+.styleButtons [aria-pressed=true]{background:#e9f5ec;border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.styleButtons [aria-pressed=true]::after{content:"✓";position:absolute;top:0;right:0;background:var(--green);color:white;font-size:13px;line-height:18px;width:18px;border-radius:0 8px 0 8px}
+.captionBatch,.captionBatch label{display:flex;align-items:center}
+.captionBatch{flex-wrap:wrap;justify-content:space-between;gap:0 6px;margin-top:5px}
+.captionBatch label{margin:0;min-height:44px}
+.captionBatch input{width:20px;height:20px;margin:0 5px 0 0;accent-color:var(--green)}
+@media(max-width:350px){.captionBatch{font-size:15px}.styleButtons [aria-pressed=true]::after{line-height:15px;width:15px;font-size:12px}}
+@media(max-height:737px){
+ dialog:has(#captionPreview){padding-block:12px}
+ #captionPreview{margin:4px auto 6px;max-height:18vh;max-height:18dvh}
+ dialog #caption{margin-top:3px;height:44px}
+ .styleTitle{margin-top:6px}.captionBatch{margin-top:0}
+}
 #optionsTitle{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
 .optionsAudio{margin-top:12px;border-top:1px solid var(--line)}
 #err:empty{display:none}
@@ -141,6 +156,20 @@ dialog #caption{font-size:18px;height:48px}
 #mergeAll,#saveFilm,#nextPart{min-height:52px;font-size:19px}
 #mergeAll{border-color:var(--green);color:var(--green);margin-top:10px;background:#f5faf6}
 #saveFilm:not([href]){pointer-events:none;opacity:.45}
+#shelfHome,#recoverVideo{color:var(--green);border:1px solid #9abfac;margin:0 auto 5px;font-size:17px}
+#androidApp:not([hidden]){display:flex;justify-content:center;align-items:center;min-height:48px;max-width:360px;border:1px solid #abc7b9;color:var(--green);background:white;font-size:17px;text-decoration:none;border-radius:9px;margin:0 auto 5px}
+.hero:has(#recoverVideo:not([hidden])) .local,.hero:has(#androidApp:not([hidden])) .local{margin-bottom:14px}
+.albumMode #export{padding-inline:11px}
+@media(max-width:370px){.albumMode .bar h1{font-size:19px}.albumMode #top{gap:4px}.albumMode #export{padding-inline:8px;font-size:17px}}
+@media(max-width:340px){.albumMode .bar h1 svg{display:none}}
+.albumPanel .green,#shareVideo{min-height:52px;font-size:19px}
+#keepHere{min-height:49px;font-size:18px}
+#shelfStatus:not(:empty){padding-top:8px;line-height:1.5;color:var(--muted);font-size:15px}
+#shelfDownload{min-height:50px;font-size:18px}
+#shelfDelete{color:#973f21}
+#keepHere,#shareVideo{color:var(--green);margin-top:8px;border:1px solid #9abfac}
+#saveHint{overflow-wrap:anywhere}
+.locate summary{cursor:pointer;min-height:42px;line-height:42px;color:var(--green)}
 .exportChoices .joinDescription,.saveSummary{text-align:center;color:var(--muted);font-size:15px;margin:8px 0 0}
 .savePanel video{max-height:28vh;max-height:28dvh;margin:5px auto 8px;object-fit:contain;border-radius:8px}
 #saveHint{font-size:16px;line-height:1.45;margin-top:8px;color:#87471b}

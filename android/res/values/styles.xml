@@ -1,0 +1,9 @@
+<resources>
+    <style name="Haojian" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F9F6F1</item>
+        <item name="android:colorAccent">#146345</item>
+        <item name="android:statusBarColor">#F9F6F1</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">#103829</item>
+    </style>
+</resources>

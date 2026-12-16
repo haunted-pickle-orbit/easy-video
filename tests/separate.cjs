@@ -110,7 +110,10 @@ async function run() {
     await readable('#saveFilm');
     const name=await el('#saveFilm').getAttribute('download');
     assert.match(name,/昊好剪.*\.mp4$/i);
+    assert.ok(await el('#fileName').isHidden(),'默认不显示容易误当网址的文件名');
+    await tap('.locate summary');
     assert.ok((await text('#fileName')).includes(name), '文件名提示与下载链接不一致');
+    await tap('.locate summary');
     assert.match(await text('#saveHint'),/还没保存|尚未保存/);
     assert.match(await text('#findHint'),/文件管理|下载/);
     await p.waitForFunction(t=>{

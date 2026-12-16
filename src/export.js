@@ -32,18 +32,36 @@
     };
   }
 
+  // 部分 Android WebView 不提供默认的 H.264 High Profile，却能编码 Main 或 Baseline。
+  // 按宏块数、单边上限和码率选择 Level，竖屏与横屏使用相同规则。
+  function avcAlternatives(width, height, bitrate) {
+    const x = Math.ceil(width / 16), y = Math.ceil(height / 16);
+    // H.264 Annex A，依次是 level_idc、MaxFS、Main/Baseline 最大码率（Mbps）。
+    const level = [
+      [30, 1620, 10], [31, 3600, 14], [32, 5120, 20],
+      [40, 8192, 20], [41, 8192, 50], [42, 8704, 50],
+      [50, 22080, 135], [51, 36864, 240]
+    ].find(([, max, rate]) => x * y <= max && Math.max(x, y) ** 2 <= 8 * max && bitrate <= rate * 1e6);
+    if (!level) return [];
+    return ['4d00', '4200'].map(profile => ({ fullCodecString: 'avc1.' + profile + level[0].toString(16) }));
+  }
+
   async function chooseFormat(B, width, height, sound) {
     const bitrate = Math.min(60000000, Math.max(2500000, Math.round(width * height * 8)));
     for (const [video, audio] of [['avc', 'aac'], ['vp8', 'opus'], ['vp9', 'opus']]) {
       if (sound && !await B.canEncodeAudio(audio, { ...STEREO, bitrate: AUDIO_RATE })) continue;
-      if (!await B.canEncodeVideo(video, { width, height, bitrate, latencyMode: 'quality' })) continue;
       const mp4 = video === 'avc';
-      return {
-        video: { codec: video, bitrate, latencyMode: 'quality' },
-        audio: { codec: audio, bitrate: AUDIO_RATE },
-        format: mp4 ? new B.Mp4OutputFormat({ fastStart: false }) : new B.WebMOutputFormat(),
-        mime: mp4 ? 'video/mp4' : 'video/webm'
-      };
+      const profiles = mp4 ? [{}, ...avcAlternatives(width, height, bitrate)] : [{}];
+      for (const profile of profiles) {
+        const config = { bitrate, latencyMode: 'quality', ...profile };
+        if (!await B.canEncodeVideo(video, { width, height, ...config })) continue;
+        return {
+          video: { codec: video, ...config },
+          audio: { codec: audio, bitrate: AUDIO_RATE },
+          format: mp4 ? new B.Mp4OutputFormat({ fastStart: false }) : new B.WebMOutputFormat(),
+          mime: mp4 ? 'video/mp4' : 'video/webm'
+        };
+      }
     }
     throw Error('当前浏览器没有可用的导出编码器。请用新版 Chrome 或 Edge 打开。');
   }
@@ -180,7 +198,7 @@
     } finally { prev?.sample.close();frame.width=frame.height=0;await audioIt?.return(); }
   }
 
-  window.exportMovie = async function exportMovie({ clips, width = 1280, height = 720, signal, onProgress, music }) {
+  window.exportMovie = async function exportMovie({ clips, width = 1280, height = 720, signal, onProgress, music, onCover }) {
     check(signal);
     const B = window.Mediabunny;
     if (!B || !window.VideoEncoder || !window.VideoDecoder) {
@@ -217,7 +235,10 @@
         const input = open(B, clip);
         try {
           await renderClip(B, input, clip, offset, context, video, audio, music, signal,
-            t => onProgress?.(Math.min(0.99, t / total)));
+            t => {
+              if(onCover){onCover(canvas);onCover=null}
+              onProgress?.(Math.min(0.99, t / total));
+            });
         } finally { input.dispose(); }
         offset += span(clip);
       }
@@ -227,7 +248,7 @@
       const result = dest.result(fmt.mime);
       if (!result.size) throw Error('导出文件为空。');
       onProgress?.(1);
-      return result;
+      return fmt.mime==='video/mp4'?await normalizeAvc(result):result;
     } catch (e) {
       if (output.state === 'started') await output.cancel().catch(() => {});
       if (signal?.aborted) throw ABORT();

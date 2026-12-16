@@ -33,6 +33,86 @@ const Edit = (() => {
     const k=Math.min(peak,limit,Math.sqrt(3840*2160/(w*h))*Math.max(w,h))/Math.max(w,h);
     return [w,h].map(x=>Math.max(2,2*Math.round(x*k/2)));
   }
+  // Buttons, the editor, and encoded frames all use this same 100px design grid.
+  // Leave the outer .4em of each line for outlines and decorative marks.
+  const captionStyles={classic:'经典',gold:'暖阳',peach:'蜜桃',wave:'海浪',ink:'水墨',mint:'青竹'};
+  function captionStyle(key){
+    return typeof key==='string'&&Object.prototype.hasOwnProperty.call(captionStyles,key)?key:'classic';
+  }
+  function captionFont(ctx,style){
+    ctx.font=style==='ink'?'bold 100px KaiTi,STKaiti,serif':
+      (style==='classic'?'600':'bold')+' 100px "Microsoft YaHei",sans-serif';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+  }
+  function paintCaptionLine(ctx,style,line,width,y){
+    const left=-width/2-40,right=-left;
+    const fill=color=>{ctx.fillStyle=color;ctx.fillText(line,0,y,width)};
+    const edge=(color,weight,dy=0)=>{
+      ctx.lineJoin='round';ctx.strokeStyle=color;ctx.lineWidth=weight;
+      ctx.strokeText(line,0,y+dy,width);
+    };
+    const blend=(top,bottom)=>{
+      const g=ctx.createLinearGradient(0,y-37,0,y+45);
+      g.addColorStop(0,top);g.addColorStop(1,bottom);
+      return g;
+    };
+    switch(style){
+      case 'gold':{
+        edge('#51260d',19,4);edge('#51260d',17);
+        fill(blend('#fff8a7','#ffb920'));
+        // A four-point glint on each end of the line.
+        for(const [x,t] of [[left+16,y+13],[right-16,y-17]]){
+          ctx.beginPath();ctx.moveTo(x,t-19);
+          ctx.lineTo(x+4,t-5);ctx.lineTo(x+14,t);ctx.lineTo(x+4,t+5);
+          ctx.lineTo(x,t+19);ctx.lineTo(x-4,t+5);ctx.lineTo(x-14,t);ctx.lineTo(x-4,t-5);
+          ctx.closePath();ctx.strokeStyle='#51260d';ctx.lineWidth=4;ctx.stroke();
+          ctx.fillStyle='#ffda4a';ctx.fill();
+        }
+        break;
+      }
+      case 'peach':
+        edge('#a63959',28,4);edge('#fff9ed',25);edge('#a63959',9);
+        fill(blend('#ffb5cd','#ff688f'));
+        break;
+      case 'wave':
+        ctx.save();ctx.translate(0,y);ctx.transform(1,0,-.14,1,0,0);y=0;
+        edge('#10234b',18,9);edge('#194f9b',16,4);edge('#10234b',13);
+        fill(blend('#fff','#4de7ff'));
+        ctx.restore();break;
+      case 'ink':
+        // Irregular paper brush and a vermilion underline even without a Kai font.
+        ctx.beginPath();ctx.moveTo(left,y-41);ctx.lineTo(left+18,y-57);
+        ctx.lineTo(right,y-61);ctx.lineTo(right-12,y-35);ctx.lineTo(right-3,y-38);
+        ctx.lineTo(right-15,y+48);ctx.lineTo(left+5,y+56);
+        ctx.lineTo(left+16,y+30);ctx.lineTo(left,y+38);ctx.closePath();
+        ctx.fillStyle='rgba(255,248,226,.95)';ctx.fill();
+        ctx.beginPath();ctx.moveTo(left+20,y+63);
+        ctx.quadraticCurveTo(0,y+38,right-14,y+54);ctx.lineTo(right-26,y+62);
+        ctx.quadraticCurveTo(0,y+52,left+20,y+63);ctx.fillStyle='#b6301f';ctx.fill();
+        fill('#20211d');break;
+      case 'mint':
+        ctx.beginPath();
+        ctx.moveTo(left+24,y-63);ctx.lineTo(right-24,y-63);
+        ctx.quadraticCurveTo(right,y-63,right,y-39);ctx.lineTo(right,y+39);
+        ctx.quadraticCurveTo(right,y+63,right-24,y+63);ctx.lineTo(left+24,y+63);
+        ctx.quadraticCurveTo(left,y+63,left,y+39);ctx.lineTo(left,y-39);
+        ctx.quadraticCurveTo(left,y-63,left+24,y-63);
+        ctx.fillStyle=blend('#156c5a','#06483f');ctx.fill();
+        ctx.fillStyle='#bcf087';
+        for(const x of [left+13,right-19])ctx.fillRect(x,y-32,6,64);
+        fill('#fffce6');break;
+      default:
+        ctx.fillStyle='rgba(0,0,0,.70)';ctx.fillRect(left,y-66,width+80,132);
+        fill('white');
+    }
+  }
+  function drawStyleSample(ctx,style){
+    const {width,height}=ctx.canvas;
+    ctx.save();ctx.translate(width/2,height/2);captionFont(ctx,style);
+    const label=captionStyles[style];
+    paintCaptionLine(ctx,style,label,Math.min(width-80,ctx.measureText(label).width),0);
+    ctx.restore();
+  }
   // Measure at the same font size on every canvas. Scale at paint time so the
   // preview and a high resolution export break lines at the same characters.
   const captionRatios=[.055,.072,.09,.11], captionLayouts=new WeakMap();
@@ -41,11 +121,11 @@ const Edit = (() => {
     if(!text)return;
     const {width:w,height:h}=ctx.canvas;
     const ratio=Number.isInteger(clip.captionSize)?captionRatios[clip.captionSize]||.09:.09;
+    const style=captionStyle(clip.captionStyle);
     ctx.save();
-    ctx.font='600 100px "Microsoft YaHei",sans-serif';
-    ctx.textAlign='center';ctx.textBaseline='middle';
+    captionFont(ctx,style);
     let layout=captionLayouts.get(ctx);
-    if(!layout||layout.text!==text||layout.ratio!==ratio||layout.w!==w||layout.h!==h){
+    if(!layout||layout.text!==text||layout.style!==style||layout.ratio!==ratio||layout.w!==w||layout.h!==h){
       const measure=s=>ctx.measureText(s).width;
       const scale=Math.min(w,h)*ratio/100;
       const limit=w*.9/scale-80; // 5% side margins plus 0.4 em padding.
@@ -68,18 +148,17 @@ const Edit = (() => {
       const rows=lines.map((line,i)=>({
         line,width:Math.min(limit,measure(line)),y:-66-(lines.length-1-i)*138
       }));
-      layout={text,ratio,w,h,unit,rows};
+      layout={text,style,ratio,w,h,unit,rows};
       captionLayouts.set(ctx,layout);
     }
     ctx.translate(w/2,h*.92);
     ctx.scale(layout.unit,layout.unit);
     for(const {line,width,y} of layout.rows){
-      ctx.fillStyle='rgba(0,0,0,.70)';ctx.fillRect(-width/2-40,y-66,width+80,132);
-      ctx.fillStyle='white';ctx.fillText(line,0,y,width);
+      paintCaptionLine(ctx,style,line,width,y);
     }
     ctx.restore();
   }
-  return {quality,min,len,duration,clamp,cut,time,parse,size,drawCaption};
+  return {quality,min,len,duration,clamp,cut,time,parse,size,drawCaption,captionStyles,captionStyle,drawStyleSample};
 })();
 if(typeof module!=='undefined')module.exports=Edit;
 
