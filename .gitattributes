@@ -1,0 +1,4 @@
+* text=auto eol=lf
+vendor/* -text
+*.mp4 binary
+index.html linguist-generated=true

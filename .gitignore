@@ -1,0 +1,9 @@
+node_modules/
+*.mp4
+!practice/demo.mp4
+*.webm
+*.mp3
+*.wav
+*.zip
+Thumbs.db
+.DS_Store

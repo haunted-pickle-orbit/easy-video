@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f9f6f1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: data:; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>昊好剪 · 点按剪视频</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<header><div class="bar">
+<h1><svg width="32" height="32" stroke="currentColor" viewBox="0 0 32 32" stroke-width="2.9" stroke-linecap="round" fill="none"><circle cx="7" cy="24" r="5"/><circle cx="25" cy="24" r="5"/><path d="M11 20 24 3M21 20 8 3"/></svg>昊好剪</h1>
+<div id="top" hidden><button class="icon" title="撤销上一步" id="undo" aria-label="撤销上一步" data-ico="Undo2"></button><button class="green" id="export">导出</button></div>
+<button id="help" data-ico="CircleHelp">怎么剪</button></div></header>
+<main>
+<section id="home">
+  <div class="hero">
+    <h2>轻点几下，剪得刚刚好</h2>
+    <p>从相册选视频，暂停后点按钮微调。<br>前后多留一点，听清一句话再剪。</p>
+    <button class="green" id="choose" data-ico="Plus">选择视频</button>
+    <button id="demo" data-ico="CirclePlay">用一段课堂示例练习</button>
+    <p class="local">可多选 · 只在本机处理 · 原视频不变</p>
+  </div>
+  <div class="primer">
+    <b>不用拖准，点一下就行</b>
+    <div class="diagram"><span>−0.1 秒</span><svg viewBox="0 0 102 46" width="102" height="46" aria-hidden="true"><path d="M2 23H100" stroke="#adbeb3" stroke-width="2"/><path d="M11 14V32 M21 18V28 M31 18V28 M41 18V28 M61 18V28 M71 18V28 M81 18V28 M91 14V32" stroke="#51705e" stroke-width="2"/><path d="M51 6V40" stroke="#e87536" stroke-width="3"/><circle cx="51" cy="7" r="5" fill="#e87536"/></svg><span>+0.1 秒</span></div>
+    <p>停晚了就往前退，停早了就往后走。<br>试过满意，再把几段接在一起。</p>
+  </div>
+</section>
+<section id="editor" hidden>
+<div class="work">
+  <div class="player">
+    <div id="screen"><video playsinline webkit-playsinline preload="auto" disablepictureinpicture></video><canvas id="picture" width="800" height="450"></canvas><span id="mode" hidden></span></div>
+    <div id="transport">
+      <button class="round" id="play" aria-label="播放或暂停"></button>
+      <div class="track"><div class="readout"><div><button id="prev" title="上一帧">上一帧</button><button id="next" title="下一帧">下一帧</button></div><button id="clock" title="输入具体时间"></button></div>
+      <input id="slider" type="range" min="0" max="1" step="any" aria-label="调整播放位置"></div>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="nudge"><button data-n="-1">−1 秒</button><button data-n="-.1">−0.1 秒</button><button data-n=".1">+0.1 秒</button><button data-n="1">+1 秒</button></div>
+    <div class="marks"><button id="in">设为开头<small></small></button><button id="out">设为结尾<small></small></button></div>
+    <div class="apply"><button id="listen">试听选段</button><button id="keep" class="green">保留这段</button></div>
+    <div class="more"><button id="editTime">填写时间</button><button id="remove">删除这段</button><button id="split">在此分开</button></div>
+    <p id="tip" hidden></p>
+  </div>
+</div>
+<div class="sequence">
+  <div class="seqHeader"><h2>成片顺序</h2><button id="preview">预览全部 <span data-ico="ChevronRight"></span></button></div>
+  <div id="strip"></div>
+  <div class="tools">
+    <button id="earlier" data-ico="ArrowLeft">前移</button>
+    <button id="later">后移<span data-ico="ArrowRight"></span></button>
+    <button id="seam" data-ico="Volume2">试听接缝</button>
+    <button id="options" data-ico="SquarePen">字幕与声音</button>
+  </div>
+  <div class="smart"><button id="anchor">标记想留的画面</button><button id="match">逐帧找接点</button></div><div class="detailRow"><button id="sharp">锐化 · 自然</button><button id="plan">导入剪辑单</button><button id="quality">画质</button></div><div class="details"><span id="info"></span><button id="guide">使用说明</button></div>
+</div>
+</section>
+</main>
+<dialog id="modal"></dialog>
+<div id="notice" role="status" aria-live="polite" hidden></div>
+<input type="file" id="files" accept="video/*,.m4v,.mov,.mp4,.webm" multiple hidden>
+<input type="file" id="music" accept="audio/*,.mp3,.wav,.m4a" hidden>
+<script>window.DEMO='/*DEMO*/'</script>
+<!--APP-->
+<!--LICENSES-->
+</body></html>
