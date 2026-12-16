@@ -4,9 +4,11 @@ const Edit = (() => {
   const duration = clips => clips.reduce((s,c)=>s+len(c)+(c.hold||0),0);
   const clamp = (v,a,b)=>Math.min(b,Math.max(a,v));
   function cut(clip,a,b,keep) {
-    if(!Number.isFinite(a+b)||a<clip.start||b>clip.end||b-a<min-1e-6) throw Error('开头要在结尾前，至少留一帧。');
+    if(!Number.isFinite(a+b)||a<clip.start||b>clip.end||b-a<min-1e-6) throw Error('开头要在结尾前，请留出足够的时间。');
     if(keep)return [{...clip,start:a,end:b}];
-    return [{...clip,end:a},{...clip,start:b}].filter(c=>len(c)>=min-1e-6);
+    const parts=[{...clip,end:a},{...clip,start:b}].filter(c=>len(c)>=min-1e-6);
+    if(parts.length===2){parts[0].hold=0;parts[1].fadeIn=false}
+    return parts;
   }
   const pad=x=>String(x).padStart(2,'0');
   function time(seconds,precision=1){
@@ -62,7 +64,7 @@ function drawFrame(ctx,source,clip,elapsed=1){
   ctx.textAlign='center';ctx.textBaseline='middle';
   const lines=[''];
   for(const ch of Array.from(clip.caption)){
-    if(ctx.measureText(lines.at(-1)+ch).width>w*.88)lines.push('');
+    if(ctx.measureText(lines[lines.length-1]+ch).width>w*.88)lines.push('');
     lines[lines.length-1]+=ch;
   }
   lines.forEach((s,i)=>{

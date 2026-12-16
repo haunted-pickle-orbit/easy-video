@@ -48,7 +48,7 @@
       for await (const {timestamp, canvas} of sink.canvases(from + EPS, to - EPS)) {
         check(signal);
         if (timestamp < from - EPS || timestamp >= to - EPS) continue;
-        if (frames.length && timestamp <= frames.at(-1).time + EPS) continue;
+        if (frames.length && timestamp <= frames[frames.length-1].time + EPS) continue;
         frames.push(describe(canvas, Math.max(from, timestamp)));
         if (frames.length % 6 === 0) progress((timestamp-from)/(to-from));
       }
@@ -256,4 +256,3 @@
     return {clips:out, joins};
   };
 })();
-

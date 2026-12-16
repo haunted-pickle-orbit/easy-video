@@ -16,10 +16,24 @@
 <button id="help" data-ico="CircleHelp">怎么剪</button></div></header>
 <main>
 <section id="home">
+  <aside id="opening" hidden>
+    <strong id="why">在微信里，建议先用浏览器打开</strong>
+    <p id="how">点右上角「···」，选「在浏览器打开」，再选视频。找不到这个选项时，复制网址到 Chrome 或 Edge。</p>
+    <div class="row"><input id="address" readonly aria-label="昊好剪网址" value="https://haunted-pickle-orbit.github.io/easy-video/?v=0.1.1"><button id="copyLink">复制网址</button></div>
+    <small id="copied" role="status"></small>
+  </aside>
+  <p id="boot" role="status">正在打开剪辑工具… 若一直停在这里，请点右上角「···」，用浏览器打开。</p>
+  <noscript><style>#boot,#help,.hero,.primer{display:none}</style><h2>当前窗口无法运行剪辑工具</h2><p>请点右上角「···」，选择「在浏览器打开」，或将下方网址复制到新版 Chrome 或 Edge。</p><p style="overflow-wrap:anywhere">https://haunted-pickle-orbit.github.io/easy-video/?v=0.1.1</p></noscript>
+  <section id="watch" hidden>
+    <div class="between"><strong>视频预览</strong><button id="endWatch">关闭预览</button></div>
+    <video controls playsinline webkit-playsinline></video>
+    <p id="watchHint">要剪辑和保存，请用新版 Chrome 或 Edge 打开网址。</p>
+  </section>
   <div class="hero">
     <h2>轻点几下，剪得刚刚好</h2>
     <p>从相册选视频，暂停后点按钮微调。<br>前后多留一点，听清一句话再剪。</p>
-    <button class="green" id="choose" data-ico="Plus">选择视频</button>
+    <label class="green picker" id="choose" data-ico="Plus">选择视频<input type="file" id="files" accept="video/*" aria-label="选择视频" multiple></label>
+    <label class="picker alternate" id="singlePick">没弹出相册？从文件选一条<input type="file" id="singleFile" aria-label="从文件选一条视频"></label>
     <button id="demo" data-ico="CirclePlay">用一段课堂示例练习</button>
     <p class="local">可多选 · 只在本机处理 · 原视频不变</p>
   </div>
@@ -50,6 +64,7 @@
 <div class="sequence">
   <div class="seqHeader"><h2>成片顺序</h2><button id="preview">预览全部 <span data-ico="ChevronRight"></span></button></div>
   <div id="strip"></div>
+  <label class="picker alternate" id="singleAdd">从文件再添加一条<input type="file" id="moreFile" aria-label="从文件再添加一条视频"></label>
   <div class="tools">
     <button id="earlier" data-ico="ArrowLeft">前移</button>
     <button id="later">后移<span data-ico="ArrowRight"></span></button>
@@ -62,9 +77,9 @@
 </main>
 <dialog id="modal"></dialog>
 <div id="notice" role="status" aria-live="polite" hidden></div>
-<input type="file" id="files" accept="video/*,.m4v,.mov,.mp4,.webm" multiple hidden>
-<input type="file" id="music" accept="audio/*,.mp3,.wav,.m4a" hidden>
-<script>window.DEMO='/*DEMO*/'</script>
+<!--START-->
 <!--APP-->
+<!--ENGINE-->
+<script>window.HaoJian.sample('/*DEMO*/')</script>
 <!--LICENSES-->
 </body></html>

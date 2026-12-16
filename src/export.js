@@ -145,7 +145,7 @@
       check(signal);
       context.save();
       try { prev.sample.draw(pixels,0,0,frame.width,frame.height);
-        window.drawFrame(context, frame, clip, prev.time); }
+        drawFrame(context, frame, clip, prev.time); }
       finally { context.restore(); }
       await video.add(offset + prev.time, end - prev.time, prev.time === 0 ? { keyFrame: true } : undefined);
       if (end===length && clip.hold) {

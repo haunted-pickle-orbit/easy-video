@@ -35,7 +35,9 @@ assert.deepEqual(E.quality([c]),[1080,1920]);
 assert.deepEqual(E.quality([c],1280),[720,1280]);
 assert.equal(E.duration(E.cut(c,4,7,false)),7);
 assert.equal(E.duration(E.cut(c,1,1+1/30,true)).toFixed(3),'0.033');
+const fx={...c,hold:.48,fadeIn:true};
+assert.deepEqual(E.cut(fx,1,3,false).map(p=>[p.fadeIn,p.hold]),[[true,0],[false,.48]]);
+assert.deepEqual(E.cut(fx,0,3,false).map(p=>[p.fadeIn,p.hold]),[[true,.48]]);
 assert.equal(E.parse('1:23.5'),83.5);
 assert(Number.isNaN(E.parse('0:61')));
 console.log('锐化范围、低对比度噪点、色差、画幅及剪切边界通过。');
-

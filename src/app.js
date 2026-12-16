@@ -1,7 +1,21 @@
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const {min,len,clamp,time,parse,duration,size}=Edit;
-const v=$('video'), screen=$('#picture'), ctx=screen.getContext('2d',{willReadFrequently:true}), slider=$('#slider'), modal=$('#modal');
+const v=$('#screen video'), screen=$('#picture'), ctx=screen.getContext('2d',{willReadFrequently:true}), slider=$('#slider'), modal=$('#modal');
+// Some in-app browsers lack native dialogs. Keep close and cancel actions reachable.
+if(!modal.showModal||!modal.close){
+ modal.classList.add('compat');
+ if(!('open' in modal))Object.defineProperty(modal,'open',{get:()=>modal.hasAttribute('open')});
+ modal.showModal=()=>{
+  modal.setAttribute('open','');document.body.classList.add('blocked');
+  modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');
+ };
+ modal.close=()=>{
+  if(!modal.open)return;
+  modal.removeAttribute('open');document.body.classList.remove('blocked');
+  modal.dispatchEvent(new Event('close'));
+ };
+}
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function icon(name,n=20){
  return '<svg aria-hidden="true" width="'+n+'" height="'+n+'" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+ICONS[name].map(([t,a])=>'<'+t+' '+Object.entries(a).map(([k,val])=>k+'="'+val+'"').join(' ')+'/>').join('')+'</svg>';
@@ -19,6 +33,7 @@ function dialog(title,body,lock=false){
  modal.innerHTML='<div class="between"><h2>'+esc(title)+'</h2>'+(lock?'':'<button class="icon" aria-label="关闭" id="close">'+icon('X')+'</button>')+'</div>'+body;
  if(!lock)$('#close').onclick=()=>modal.close();
  if(!modal.open)modal.showModal();
+ modal.scrollTop=0;
 }
 function fail(e){
  if(e.name==='AbortError'){modal.close();notify('已取消，剪辑还在。');return}
@@ -91,9 +106,16 @@ function drawStrip(){
  const c=current();
  const strip=$('#strip');strip.classList.toggle('many',clips.length>3);
  strip.innerHTML=clips.map((s,i)=>'<button class="tile '+(i===index?'selected':'')+'" data-i="'+i+'" aria-label="第 '+(i+1)+' 段 '+esc(s.file.name)+'" aria-pressed="'+(i===index)+'"><img alt="" src="'+s.poster+'"><span>'+time(duration([s]))+(s.anchor!=null?' · ★':'')+'</span></button>').join('')+
- '<button id="add">'+icon('Plus',26)+'添加视频</button>';
+ '<label id="add" class="picker">'+icon('Plus',26)+'添加视频<input type="file" id="extraFiles" aria-label="添加视频" accept="video/*" multiple></label>';
  $$('.tile').forEach(t=>t.onclick=()=>{if(+t.dataset.i!==index&&allowLeave())select(+t.dataset.i)});
- bind('add',()=>{if(allowLeave())$('#files').click()});
+ for(const picker of [$('#extraFiles'),$('#moreFile')]){
+  picker.onclick=e=>{if(!allowLeave())e.preventDefault()};
+  picker.onchange=async e=>{
+   const list=Array.from(e.target.files);e.target.value='';
+   if(!list.length)return;
+   try{await add(list)}catch(e){fail(e)}
+  };
+ }
  const selected=$('.selected');
  if(selected)strip.scrollLeft=Math.max(0,selected.offsetLeft-strip.offsetLeft-strip.clientWidth/2+selected.clientWidth/2);
  $('#earlier').disabled=index===0;$('#later').disabled=index===clips.length-1;$('#seam').disabled=clips.length<2;
@@ -170,7 +192,7 @@ function apply(keep){
 function split(){
  const c=current();if(!allowLeave())return;
  if(pos-c.start<min||c.end-pos<min)return notify('请先停在片段中间。');
- replace([{...c,end:pos,anchor:c.anchor<pos?c.anchor:undefined},{...c,start:pos,anchor:c.anchor>=pos?c.anchor:undefined}],1);
+ replace([{...c,end:pos,hold:0,anchor:c.anchor<pos?c.anchor:undefined},{...c,start:pos,fadeIn:false,anchor:c.anchor>=pos?c.anchor:undefined}],1);
 }
 function move(d){
  if(!allowLeave())return;
@@ -182,10 +204,17 @@ function restore(){
  if(!clips.length){home();return}
  $('#export').disabled=false;select(saved.index,saved);dirty=true;
 }
-async function inspect(file,demo){
+async function inspect(file,demo,signal){
  const M=Mediabunny;
  const input=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(file)});
- try{
+ const abort=()=>new DOMException('已取消','AbortError');
+ let timeout,stopRead;
+ const interruption=new Promise((_,reject)=>{
+  stopRead=()=>reject(abort());
+  signal.addEventListener('abort',stopRead,{once:true});
+  timeout=setTimeout(()=>reject(Error('读取超时，请重试或换个视频')),45000);
+ });
+ async function read(){
   const track=await input.getPrimaryVideoTrack();
   if(!track||!await track.canDecode())throw Error('本机不支持视频编码');
   const w=await track.getDisplayWidth(),h=await track.getDisplayHeight();
@@ -197,18 +226,27 @@ async function inspect(file,demo){
   const canvas=document.createElement('canvas');canvas.width=180;canvas.height=shot.canvas.height;
   canvas.getContext('2d').drawImage(shot.canvas,0,0);
   const poster=canvas.toDataURL('image/jpeg',.8);
+  return {file,start,end,origin:start,finish:end,w,h,sharp:1,poster,rotation:0,muted:false,volume:1,caption:'',demo,track};
+ }
+ try{
+  const {track,...clip}=await Promise.race([read(),interruption]);
+  if(signal.aborted)throw abort();
   sources.set(file,{url:URL.createObjectURL(file),input,packets:new M.EncodedPacketSink(track)});
-  return {file,start,end,origin:start,finish:end,w,h,sharp:1,poster,rotation:0,muted:false,volume:1,caption:'',demo};
+  return clip;
  }catch(e){input.dispose();throw e}
+ finally{clearTimeout(timeout);signal.removeEventListener('abort',stopRead)}
 }
 async function add(files,demo=false){
  if(!files.length)return;
  stop();
  if(!window.VideoDecoder||!window.VideoEncoder)throw Error('当前浏览器不支持本机精剪。请用新版 Chrome 或 Edge 打开网页，或下载后双击离线文件。');
- const task=progress('正在读取本机视频',false),extra=[],errors=[];
+ const task=progress('正在读取本机视频'),extra=[],errors=[];
  try{
   for(const file of files){
-   try{extra.push(await inspect(file,demo))}catch(e){errors.push(file.name+'（'+e.message+'）')}
+   try{extra.push(await inspect(file,demo,task.signal))}catch(e){
+    if(task.signal.aborted){free();throw new DOMException('已取消','AbortError')}
+    errors.push(file.name+'（'+e.message+'）')
+   }
    task.onProgress((extra.length+errors.length)/files.length);
   }
  }finally{cancel=null;modal.close()}
@@ -216,6 +254,7 @@ async function add(files,demo=false){
   const n=clips.length;if(n)remember();else{undo.length=0;discardCache();dirty=false;music=null}
   clips.push(...extra);$('#export').disabled=false;select(n);
  }
+ if(demo&&errors.length&&!extra.length){window.HaoJian.preview(files[0]);return}
  if(errors.length)dialog('部分视频无法打开','<p id="filetitle">'+esc(errors.join('、'))+'</p><p>请改用支持原视频格式的浏览器，或从相册另存 H.264 格式的 MP4。</p>');
 }
 let frames=Promise.resolve();
@@ -260,7 +299,7 @@ function timeDialog(jump){
  bind('setTime',()=>{
   const t=parse($(jump?'#goto':'#start').value),u=jump?t:parse($('#end').value);
   if(!Number.isFinite(t+u)||t<c.start-.0001||u>c.end+.0001||(!jump&&u-t<min-1e-6)){
-   $('#problem').textContent='时间超出片段，或开头和结尾相隔不足一帧。';return
+   $('#problem').textContent='时间超出片段，或开头和结尾相隔太近。';return
   }
   if(!jump){a=Math.abs(t-c.start)<.0001?c.start:t;b=Math.abs(u-c.end)<.0001?c.end:u}
   seek(jump?t:a);modal.close();
@@ -273,27 +312,31 @@ function options(){
  '<label>画面字幕（本段一直显示）<input id="caption" maxlength="36" value="'+esc(c.caption)+'" placeholder="例如，学生分享"></label>'+
  '<div class="row"><label>原声音量<input type="range" id="volume" min="0" max="1" step=".05" value="'+c.volume+'"></label>'+
  '<label>顺时针旋转<select id="rot">'+[0,90,180,270].map(n=>'<option '+(n===c.rotation?'selected':'')+' value="'+n+'">'+n+'°</option>').join('')+'</select></label></div>'+
- '<div class="row"><button id="pickMusic" class="outline">'+icon('Music')+(music?'更换配乐':'添加配乐')+'</button><button id="clearMusic">移除配乐</button></div>'+
+ '<div class="row"><label id="pickMusic" class="outline picker">'+icon('Music')+'<span id="musicAction"></span><input type="file" id="music" accept="audio/*" aria-label="选择配乐"></label><button id="clearMusic">移除配乐</button></div>'+
  '<label id="bgLabel">整片配乐 · <span id="song"></span><input type="range" min="0" max=".8" step=".01" id="gain" value="'+(music?.volume??.1)+'"></label>'+
  (c.alignment?'<label><input type="checkbox" id="uncrop"> 恢复完整取景</label>':'')+'<label><input type="checkbox" id="freeze" '+(c.hold?'checked':'')+'> 结尾定格约半秒</label>'+
  '<p id="err" class="error"></p><button class="green" id="saveOpt">完成</button>'+
  '<div class="row"><button id="reuse">再取一段</button><button id="drop" class="error">移除本段</button></div>');
  let nextMusic=music;
  function sync(){
+  $('#musicAction').textContent=nextMusic?'更换配乐':'添加配乐';
   $('#bgLabel').hidden=!nextMusic;$('#clearMusic').disabled=!nextMusic;
   $('#song').textContent=nextMusic?nextMusic.name+'（循环）':'';
  }
  sync();
- bind('pickMusic',()=>$('#music').click());bind('clearMusic',()=>{nextMusic=null;sync()});
+ bind('clearMusic',()=>{nextMusic=null;sync()});
  $('#music').onchange=async e=>{
   const file=e.target.files[0];e.target.value='';if(!file)return;
-  const btn=$('#saveOpt');btn.disabled=true;
+  const btn=$('#saveOpt'),picker=e.target;btn.disabled=picker.disabled=$('#clearMusic').disabled=true;
+  $('#err').textContent='正在读取配乐…';
   try{
    if(file.size>40*1024*1024)throw Error('请选择 40 MB 以内的音乐。');
    const audio=new OfflineAudioContext(2,1,48000);
    const buffer=await audio.decodeAudioData(await file.arrayBuffer());
-   nextMusic={buffer,name:file.name};sync();$('#err').textContent='';
-  }catch(e){if($('#err'))$('#err').textContent='音乐读取失败，建议用 40 MB 以内的 MP3。'}finally{btn.disabled=false}
+   if(picker!==$('#music')||!modal.open)return;
+   nextMusic={buffer,name:file.name};$('#err').textContent='';
+  }catch(e){if(picker===$('#music'))$('#err').textContent='音乐读取失败，建议用 40 MB 以内的 MP3。'}
+  finally{if(picker===$('#music')){btn.disabled=picker.disabled=false;sync()}}
  };
  bind('saveOpt',()=>{
   remember();const vol=+$('#volume').value;
@@ -351,7 +394,7 @@ async function renderMovie(parts,quick=false){
 async function seam(){
  if(!ready())return;
  const k=index===0?1:index,l=clips[k-1],r=clips[k];
- const sample=await renderMovie([{...l,hold:0,start:Math.max(l.start,l.end-1.6)},{...r,end:Math.min(r.end,r.start+1.6)}],true);
+ const sample=await renderMovie([{...l,fadeIn:len(l)<=1.6&&l.fadeIn,start:Math.max(l.start,l.end-1.6)},{...r,hold:len(r)<=1.6?r.hold:0,end:Math.min(r.end,r.start+1.6)}],true);
  dialog('听第 '+k+' 段和第 '+(k+1)+' 段的接缝','<video src="'+sample.url+'" controls playsinline autoplay loop></video><p>循环播放两边各最多 1.6 秒，不加配乐。听听有没有少一个字，看看动作有没有跳。</p><button class="green" id="done">回去继续剪</button>');
  modal.addEventListener('close',()=>{URL.revokeObjectURL(sample.url);modal.innerHTML=''},{once:true});
  bind('done',()=>modal.close());
@@ -364,9 +407,9 @@ async function output(preview){
  dialog(preview?'预览全部':'成片已做好','<video controls playsinline '+(preview?'autoplay':'')+' src="'+cache.url+'"></video>'+
  '<p>'+clips.length+' 个片段合成 1 个视频 · '+time(duration(clips),2)+' · '+(cache.file.size/1048576).toFixed(1)+' MB</p>'+
  (ext==='webm'?'<p>浏览器不支持本次 MP4 编码，已生成 WebM。部分相册和聊天软件无法播放。</p>':'')+
- '<button class="green" id="saveFilm">'+icon('Download')+'保存 '+ext.toUpperCase()+'</button><button id="back" class="wide">继续剪辑</button>');
+ '<a class="green" id="saveFilm" href="'+cache.url+'" download="'+filename+'">'+icon('Download')+'保存 '+ext.toUpperCase()+'</a><button id="back" class="wide">继续剪辑</button>');
  modal.addEventListener('close',()=>{modal.innerHTML=''},{once:true});
- bind('back',()=>modal.close());bind('saveFilm',()=>{const link=document.createElement('a');link.download=filename;link.href=cache.url;modal.append(link);link.click();link.remove();dirty=false;$('#saveFilm').textContent='已请求下载，再保存一次'});
+ bind('back',()=>modal.close());bind('saveFilm',()=>{dirty=false;$('#saveFilm').textContent='已请求下载，再保存一次'});
 }
 bind('sharp',()=>{
  stop();
@@ -437,25 +480,25 @@ bind('plan',()=>{
    remember();clips=chosen;modal.close();select(0);notify('已排好 '+clips.length+' 段，点预览全部检查。');
  });
 });
-bind('choose',()=>$('#files').click());bind('help',showGuide);bind('guide',showGuide);
-bind('demo',async()=>{
- const bytes=Uint8Array.from(atob(window.DEMO),s=>s.charCodeAt(0));
- await add([new File([bytes],'课堂练习.mp4',{type:'video/mp4'})],true);
-});
-$('#files').onchange=async e=>{
- const list=Array.from(e.target.files);e.target.value='';
- try{await add(list)}catch(e){fail(e)}
-};
+bind('help',showGuide);bind('guide',showGuide);
 for(const ev of ['dragover','drop'])document.addEventListener(ev,e=>{e.preventDefault();if(ev==='drop'&&!modal.open&&allowLeave())add(Array.from(e.dataTransfer.files)).catch(fail)});
 $$('[data-n]').forEach(x=>x.onclick=()=>seek(+((pos+Number(x.dataset.n)).toFixed(6))));
 for(const [key,fn] of Object.entries({undo:restore,prev:()=>stepFrame(-1),next:()=>stepFrame(1),clock:()=>timeDialog(true),
  editTime:()=>timeDialog(false),play:()=>play(false),screen:()=>play(false),listen:()=>play(true),in:()=>mark(true),out:()=>mark(false),
  keep:()=>apply(true),remove:()=>apply(false),split,earlier:()=>move(-1),later:()=>move(1),options,anchor,match,seam,preview:()=>output(true),export:()=>output(false)}))bind(key,fn);
 document.addEventListener('keydown',e=>{
- if(modal.open||!current()||e.target.matches('input,select'))return;
+ if(modal.open||!current()||e.target.matches('input,select,textarea,a')||(e.key===' '&&e.target.closest('button')))return;
  const action={ArrowLeft:'prev',ArrowRight:'next',i:'in',o:'out',' ':'play'}[e.key];
  if(action){e.preventDefault();$('#'+action).click()}
 });
 window.addEventListener('beforeunload',e=>{if(dirty||cancel){e.preventDefault();e.returnValue=''}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
-
+window.HaoJian.connect(async (files,sample)=>{
+ try{
+  if(sample){
+   const data=atob(sample),bytes=new Uint8Array(data.length);
+   for(let i=0;i<data.length;i++)bytes[i]=data.charCodeAt(i);
+   await add([new File([bytes],'课堂练习.mp4',{type:'video/mp4'})],true);
+  }else await add(files);
+ }catch(e){fail(e)}
+});

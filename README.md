@@ -2,9 +2,15 @@
 
 用手机把几段本地视频剪成一条。暂停后可以按 0.1 秒或者按原视频的帧微调，省去反复拖动滑块。免费，无账号、无水印，无需服务器、AI 模型或密钥。
 
-[在手机浏览器打开](https://haunted-pickle-orbit.github.io/easy-video/) · [下载单文件离线版](https://github.com/haunted-pickle-orbit/easy-video/releases/latest/download/HaoJian.html)
+[在手机浏览器打开](https://haunted-pickle-orbit.github.io/easy-video/?v=0.1.1) · [下载单文件离线版](https://github.com/haunted-pickle-orbit/easy-video/releases/latest/download/HaoJian.html)
 
-推荐用新版 Chrome 或 Edge 打开。微信里打不开时，请改用系统浏览器。页面载入后，视频处理都在当前设备上完成。不会上传素材或改动相册原件。关闭或刷新会丢掉未导出的编辑。
+**在微信里点开或扫码**，请先点右上角「···」，选「在浏览器打开」。找不到这个选项时，点「复制网址」，把网址粘贴到新版 Chrome 或 Edge。请在开始剪辑前换好浏览器，切换窗口不会带走已选视频。
+
+- 点「选择视频」可从相册多选。如果没有弹出相册，点下面的「从文件选一条」，添加下一段时也可用「从文件再添加一条」。
+- 点课堂示例后，如果显示正在加载，等它自动打开。若提示「仅能预览」，当前窗口缺少剪辑需要的功能。预览时可以播放视频，不能剪辑和导出。
+- 「前移」「后移」「试听接缝」「逐帧找接点」需要有相邻片段。只有一段时，可以再添加一条，或在片段中间点「在此分开」。做过修改后才可以撤销。
+
+页面载入后，视频处理都在当前设备上完成，不上传素材或改动相册原件。关闭或刷新会丢掉未导出的编辑。
 
 ## 跟着示例剪一次
 
@@ -49,11 +55,15 @@
 
 ```sh
 node tests/detail.cjs
+node tests/startup.cjs
+node tests/picker.cjs
+node tests/controls.cjs
 node tests/workflow.cjs
 node tests/frames.cjs
 ```
 
+触屏测试会先等到浏览器发出文件选择请求，再送入示例。picker 默认测试 Edge 和 Chrome，可通过 BROWSER_CHANNEL 只测一种。startup 模拟微信标识、脚本加载延迟和缺少编码器等情况。自动测试不能替代真机的相册权限、微信内核与系统下载检查。
+
 [匹配](src/match.js) · [编码](src/export.js) · [锐化](src/sharpen.js) · [裁剪与排版](src/model.js)
 
 内含 [Mediabunny 1.66.8 的原版浏览器包](https://www.npmjs.com/package/mediabunny/v/1.66.8)（[MPL 2.0](vendor/Mediabunny-LICENSE.txt)，[对应源文件](https://github.com/Vanilagy/mediabunny/tree/v1.66.8/src)）及 [Lucide](https://github.com/lucide-icons/lucide) 图标子集（[许可](vendor/Lucide-LICENSE.txt)）。练习素材中的插画来自同系列[昊好读](https://github.com/haunted-pickle-orbit/easy-ppt)。
-
