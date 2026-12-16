@@ -47,8 +47,12 @@ function progress(title,canStop=true){
  if(canStop)bind('cancel',()=>{cancel.abort();$('#percent').textContent='正在取消…'});
  return {signal:cancel.signal,onProgress:t=>{if($('progress')){$('progress').value=t;$('#percent').textContent='已完成 '+Math.round(100*t)+'%'}}};
 }
-modal.oncancel=e=>{if(cancel){e.preventDefault();if($('#cancel'))cancel.abort()}};
+modal.oncancel=e=>{if(writingFile){e.preventDefault();return}if(cancel){e.preventDefault();if($('#cancel'))cancel.abort()}};
 function discardCache(){
+ requestedParts.clear();
+ releaseMovie();
+}
+function releaseMovie(){
  if(cache)URL.revokeObjectURL(cache.url);
  cache=null;
 }
@@ -144,6 +148,8 @@ async function posters(){
    cv.width=180;cv.height=shot.canvas.height;
    drawFrame(cv.getContext('2d'),shot.canvas,{...c,caption:''});
    tile.src=cv.toDataURL('image/jpeg',.8);
+   const choice=$('[data-export-index="'+i+'"] img');
+   if(choice&&tile.isConnected)choice.src=tile.src;
   }catch{/* 已有未裁切封面，预览不受影响。 */}
  }
 }
@@ -196,6 +202,7 @@ function split(){
  const c=current();if(!allowLeave())return;
  if(pos-c.start<min||c.end-pos<min)return notify('请先停在片段中间。');
  replace([{...c,end:pos,hold:0,anchor:c.anchor<pos?c.anchor:undefined},{...c,start:pos,fadeIn:false,anchor:c.anchor>=pos?c.anchor:undefined}],1);
+ notify('已分开。点「导出」，可以分段保存，也可以合成一个视频。');
 }
 function move(d){
  if(!allowLeave())return;
@@ -357,7 +364,7 @@ function showGuide(){
  '<p><b>2　从开头截 30 秒</b><br>点「设为开头」，再点「30 秒」，结尾自动选好。也可以点「自定义」填秒数，或照常手动设结尾。试听后点「保留这段」或「删除这段」。</p>'+
  '<p><b>3　加大字幕</b><br>点顶部「加字幕」，输入文字。点「大号」或「特大」看效果，满意后点「完成」。修改后可以点顶部箭头撤销。</p>'+
  '<p><b>4　接成一条</b><br>可以选多条视频，点缩略图再前移、后移。想接同一动作，在每段暂停并标记想留的画面，再点「逐帧找接点」。若是对话，请优先保留完整句子。</p>'+
- '<p><b>5　试听后保存</b><br>试听接缝会播放切点两边的画面和原声。配乐请在预览全部时听。导出只生成一个文件。关闭页面前请保存成片。</p><button id="got" class="green">知道了</button>');
+ '<p><b>5　试听后保存</b><br>试听接缝会播放切点两边的画面和原声。配乐请在预览全部时听。点「导出」后，可以分别选第 1 段、第 2 段，也可以选「合成 1 个视频」。准备好后还要点「保存」。</p><p><b>6　保存到哪里了？</b><br>先查浏览器的下载记录，或在手机「文件管理」里搜「昊好剪」。关闭页面前，请确认文件能打开。</p><button id="got" class="green">知道了</button>');
  bind('got',()=>modal.close());
 }
 function anchor(){
@@ -386,13 +393,14 @@ async function match(){
    modal.close();remember();clips=result.clips;select(joins.findIndex(j=>j.matched)+1);await seam()});
  });
 }
-async function renderMovie(parts,quick=false){
- const [width,height]=Edit.quality(clips,quick?768:maxSide);
- const task=progress(quick?'正在准备接缝试听':'正在合成一个视频');
+async function renderMovie(parts,quick=false,part=-1){
+ const [width,height]=Edit.quality(quick?clips:parts,quick?768:maxSide);
+ const task=progress(quick?'正在准备接缝试听':part>=0?'正在准备第 '+(part+1)+' 段':parts.length>1?'正在合成 1 个视频':'正在准备视频');
  let lock;
  try{
   try{lock=await navigator.wakeLock?.request('screen')}catch{}
-  const file=await exportMovie({clips:parts,width,height,...task,music:quick?null:music});
+  const soundtrack=part>0&&music?{...music,offset:duration(clips.slice(0,part))}:music;
+  const file=await exportMovie({clips:parts,width,height,...task,music:quick?null:soundtrack});
   return {url:URL.createObjectURL(file),file};
  }finally{cancel=null;if(lock)lock.release().catch(()=>{})}
 }
@@ -401,21 +409,13 @@ async function seam(){
  const k=index===0?1:index,l=clips[k-1],r=clips[k];
  const sample=await renderMovie([{...l,fadeIn:len(l)<=1.6&&l.fadeIn,start:Math.max(l.start,l.end-1.6)},{...r,hold:len(r)<=1.6?r.hold:0,end:Math.min(r.end,r.start+1.6)}],true);
  dialog('听第 '+k+' 段和第 '+(k+1)+' 段的接缝','<video src="'+sample.url+'" controls playsinline autoplay loop></video><p>循环播放两边各最多 1.6 秒，不加配乐。听听有没有少一个字，看看动作有没有跳。</p><button class="green" id="done">回去继续剪</button>');
- modal.addEventListener('close',()=>{URL.revokeObjectURL(sample.url);modal.innerHTML=''},{once:true});
+ modal.addEventListener('close',()=>{URL.revokeObjectURL(sample.url)},{once:true});
  bind('done',()=>modal.close());
 }
-async function output(preview){
- if(!clips.length||!ready())return;
- if(!cache)cache=await renderMovie(clips);
- const ext=cache.file.type==='video/mp4'?'mp4':'webm';
- const filename='昊好剪-'+new Date().toISOString().replace(/\D/g,'').slice(0,14)+'.'+ext;
- dialog(preview?'预览全部':'成片已做好','<video controls playsinline '+(preview?'autoplay':'')+' src="'+cache.url+'"></video>'+
- '<p>'+clips.length+' 个片段合成 1 个视频 · '+time(duration(clips),2)+' · '+(cache.file.size/1048576).toFixed(1)+' MB</p>'+
- (ext==='webm'?'<p>浏览器不支持本次 MP4 编码，已生成 WebM。部分相册和聊天软件无法播放。</p>':'')+
- '<a class="green" id="saveFilm" href="'+cache.url+'" download="'+filename+'">'+icon('Download')+'保存 '+ext.toUpperCase()+'</a><button id="back" class="wide">继续剪辑</button>');
- modal.addEventListener('close',()=>{modal.innerHTML=''},{once:true});
- bind('back',()=>modal.close());bind('saveFilm',()=>{dirty=false;$('#saveFilm').textContent='已请求下载，再保存一次'});
-}
+// A native close event may arrive after another dialog has already opened.
+modal.addEventListener('close',()=>{if(!modal.open&&modal.querySelector('video'))modal.innerHTML=''});
+bind('findVideos',showDownloads);
+$('#findVideos').hidden=false;
 bind('sharp',()=>{
  stop();
  const c=current();let chosen=c.sharp??0;
@@ -501,7 +501,7 @@ document.addEventListener('keydown',e=>{
  const action={ArrowLeft:'prev',ArrowRight:'next',i:'in',o:'out',' ':'play'}[e.key];
  if(action){e.preventDefault();$('#'+action).click()}
 });
-window.addEventListener('beforeunload',e=>{if(dirty||cancel){e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeunload',e=>{if(dirty||cancel||writingFile){e.preventDefault();e.returnValue=''}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 window.HaoJian.connect(async (files,sample)=>{
  try{

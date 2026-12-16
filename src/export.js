@@ -81,6 +81,8 @@
 
   async function* soundBlocks(B, track, clip, offset, music, signal) {
     const base = Math.round(offset * HZ);
+    // For separate files, retain the song position from the combined movie.
+    const musicStart = base + Math.round((music?.offset || 0) * HZ);
     const length = Math.round((offset + span(clip)) * HZ) - base;
     const it = track ? new B.AudioBufferSink(track).buffers(clip.start, clip.end) : null;
     let packet;
@@ -89,7 +91,7 @@
         check(signal);
         const count = Math.min(HZ / 4, length - cursor);
         const block = new AudioBuffer({ ...STEREO, length: count });
-        if (music) mix(block, music.buffer, gain(music.volume), base + cursor, 0, count, true);
+        if (music) mix(block, music.buffer, gain(music.volume), musicStart + cursor, 0, count, true);
         // 缺少音轨或音频前后有空隙时，保留相应长度的静音，不让下个片段提前。
         if (it) {
           for (;;) {

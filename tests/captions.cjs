@@ -128,7 +128,7 @@ async function run() {
     await open(1,'',2); await el('#caption').fill(word); await choose(3); await tap('#saveOpt');
     assert.ok(await darkArea('#picture')>small*1.5,'保存后主画面字号未增大');
     await open(2,'',2); await tap('#close');
-    await tap('#export'); await el('#saveFilm').waitFor({timeout:60000});
+    await tap('#export'); await tap('#mergeAll'); await el('#saveFilm').waitFor({timeout:60000});
     const [download]=await Promise.all([page.waitForEvent('download'),tap('#saveFilm')]);
     await inspectFilm(page,download);
     await tap('#back');

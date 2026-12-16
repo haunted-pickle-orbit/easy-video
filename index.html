@@ -10,7 +10,7 @@
 <style>*{box-sizing:border-box}
 :root{--pine:#10392b;--green:#176a4b;--muted:#53635f;--line:#ccd6cf;--paper:#f9f6f1;--orange:#f4843b;font-family:"Microsoft YaHei",system-ui,sans-serif;color:var(--pine);background:var(--paper);font-size:16px}
 body,h1,h2,p{margin:0}body{padding-bottom:env(safe-area-inset-bottom)}[hidden]{display:none!important}
-button,input,select{font-family:inherit;font-size:inherit;color:inherit;min-width:0}button,.picker,#saveFilm{text-decoration:none;touch-action:manipulation;cursor:pointer;border:none;background:transparent;display:inline-flex;justify-content:center;align-items:center;gap:.3em;font-weight:600;line-height:1.26;min-height:43px;padding:0 8px;border-radius:9px;transition:background .12s}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit;min-width:0}button,.picker,.downloadAction{text-decoration:none;touch-action:manipulation;cursor:pointer;border:none;background:transparent;display:inline-flex;justify-content:center;align-items:center;gap:.3em;font-weight:600;line-height:1.26;min-height:43px;padding:0 8px;border-radius:9px;transition:background .12s}
 button:disabled{opacity:.38;cursor:default}button:active:not(:disabled){background:#d8eade;transform:translateY(1px)}button:focus-visible,input:focus-visible{outline:3px solid #e99054;outline-offset:2px}
 button svg,span svg{display:block;flex:none}header{background:white;border-bottom:1px solid #e9e9e4}
 .bar,#top,h1,.readout,.seqHeader,.tools,.details,.row,.between,.more,.diagram{display:flex;align-items:center}
@@ -137,6 +137,33 @@ dialog #caption{font-size:18px;height:48px}
  .marks button{min-height:62px}.apply button{min-height:48px}
  .lengths .between{margin-bottom:6px}
 }
+.hero .local{margin-bottom:0}
+.hero #findVideos{margin:0 auto 16px;min-height:45px;font-size:16px;color:var(--green);text-decoration:underline;text-underline-offset:4px}
+.exportChoices h3{font-size:18px;margin:10px 0 0}
+.exportChoices p{margin:5px 0 12px;font-size:15px}
+.partList{display:grid;gap:9px;overflow-y:auto;max-height:39vh;max-height:39dvh;padding:3px}
+.partChoice{justify-content:flex-start;text-align:left;padding:10px;gap:12px;border:1px solid #b1cabb;background:#f5faf6;font-size:18px}
+.partChoice img{width:58px;height:52px;object-fit:cover;background:#12291d;border-radius:6px}
+.partChoice span{flex:1;min-width:0}
+.partChoice small{font-size:15px;color:#466451;font-weight:400;display:block;margin-top:4px}
+.exportChoices h3:nth-of-type(2){border-top:1px solid var(--line);margin-top:18px;padding-top:15px}
+#mergeAll,#saveFilm,#nextPart{min-height:52px;font-size:19px}
+#mergeAll{border-color:var(--green);color:var(--green);margin-top:10px;background:#f5faf6}
+#saveFilm:not([href]){pointer-events:none;opacity:.45}
+.exportChoices .joinDescription,.saveSummary{text-align:center;color:var(--muted);font-size:15px;margin:8px 0 0}
+.savePanel video{max-height:28vh;max-height:28dvh;margin:5px auto 8px;object-fit:contain;border-radius:8px}
+#saveHint{font-size:16px;line-height:1.45;margin-top:8px;color:#87471b}
+#saveHint.requested{color:var(--green)}
+#nextPart{margin-top:10px;border-color:var(--green);color:white;background:var(--green)}
+#saveFilm.repeat{border:1px solid var(--green);background:#f6fbf8;color:var(--green)}
+.locate{margin-top:14px;border-radius:10px;padding:12px;background:#f5f4ee;font-size:16px}
+.locate p{margin:4px 0;line-height:1.45}
+#fileName,.recentNames li{color:var(--pine);font-size:15px;font-weight:600;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+#saveAs{color:var(--green);margin-top:4px;text-decoration:underline;text-underline-offset:4px}
+.savePanel .row{margin:6px 0 0}.savePanel .row button{padding:0 2px;background:#f0f3ef}
+.recentNames{padding-left:0;list-style:none}
+.recentNames li{border-top:1px solid var(--line);padding-block:8px}
+@media(max-width:355px){.partChoice{gap:6px;font-size:16px}.partChoice img{width:46px;height:45px}.partChoice small{font-size:14px}}
 </style>
 </head>
 <body>
@@ -149,11 +176,11 @@ dialog #caption{font-size:18px;height:48px}
   <aside id="opening" hidden>
     <strong id="why">在微信里，建议先用浏览器打开</strong>
     <p id="how">点右上角「···」，选「在浏览器打开」，再选视频。找不到这个选项时，复制网址到 Chrome 或 Edge。</p>
-    <div class="row"><input id="address" readonly aria-label="昊好剪网址" value="https://haunted-pickle-orbit.github.io/easy-video/?v=0.2.0"><button id="copyLink">复制网址</button></div>
+    <div class="row"><input id="address" readonly aria-label="昊好剪网址" value="https://haunted-pickle-orbit.github.io/easy-video/?v=0.3.0"><button id="copyLink">复制网址</button></div>
     <small id="copied" role="status"></small>
   </aside>
   <p id="boot" role="status">正在打开剪辑工具… 若一直停在这里，请点右上角「···」，用浏览器打开。</p>
-  <noscript><style>#boot,#help,.hero,.primer{display:none}</style><h2>当前窗口无法运行剪辑工具</h2><p>请点右上角「···」，选择「在浏览器打开」，或将下方网址复制到新版 Chrome 或 Edge。</p><p style="overflow-wrap:anywhere">https://haunted-pickle-orbit.github.io/easy-video/?v=0.2.0</p></noscript>
+  <noscript><style>#boot,#help,.hero,.primer{display:none}</style><h2>当前窗口无法运行剪辑工具</h2><p>请点右上角「···」，选择「在浏览器打开」，或将下方网址复制到新版 Chrome 或 Edge。</p><p style="overflow-wrap:anywhere">https://haunted-pickle-orbit.github.io/easy-video/?v=0.3.0</p></noscript>
   <section id="watch" hidden>
     <div class="between"><strong>视频预览</strong><button id="endWatch">关闭预览</button></div>
     <video controls playsinline webkit-playsinline></video>
@@ -166,6 +193,7 @@ dialog #caption{font-size:18px;height:48px}
     <label class="picker alternate" id="singlePick">没弹出相册？从文件选一条<input type="file" id="singleFile" aria-label="从文件选一条视频"></label>
     <button id="demo" data-ico="CirclePlay">用一段课堂示例练习</button>
     <p class="local">可多选 · 只在本机处理 · 原视频不变</p>
+    <button id="findVideos" hidden>保存的视频在哪儿？</button>
   </div>
   <div class="primer">
     <b>不用拖准，点一下就行</b>
@@ -622,6 +650,8 @@ function drawFrame(ctx,source,clip,elapsed=1){
 
   async function* soundBlocks(B, track, clip, offset, music, signal) {
     const base = Math.round(offset * HZ);
+    // For separate files, retain the song position from the combined movie.
+    const musicStart = base + Math.round((music?.offset || 0) * HZ);
     const length = Math.round((offset + span(clip)) * HZ) - base;
     const it = track ? new B.AudioBufferSink(track).buffers(clip.start, clip.end) : null;
     let packet;
@@ -630,7 +660,7 @@ function drawFrame(ctx,source,clip,elapsed=1){
         check(signal);
         const count = Math.min(HZ / 4, length - cursor);
         const block = new AudioBuffer({ ...STEREO, length: count });
-        if (music) mix(block, music.buffer, gain(music.volume), base + cursor, 0, count, true);
+        if (music) mix(block, music.buffer, gain(music.volume), musicStart + cursor, 0, count, true);
         // 缺少音轨或音频前后有空隙时，保留相应长度的静音，不让下个片段提前。
         if (it) {
           for (;;) {
@@ -1153,6 +1183,140 @@ function captionShortcut(){
 }
 
 ;
+// The original media and encoded blobs stay in this tab. Only our own suggested
+// filenames are kept for looking up recent downloads, never source filenames.
+const requestedParts=new Set();
+let writingFile=false;
+const recentKey='haojian.recentDownloads.v1';
+let recentNames=[];
+try{
+ const saved=JSON.parse(localStorage.getItem(recentKey));
+ if(Array.isArray(saved))recentNames=saved.filter(n=>typeof n==='string'&&n.startsWith('昊好剪-')&&n.length<=64).slice(0,5);
+}catch{/* Storage may be disabled or unavailable in a local file viewer. */}
+function noteRequest(name){
+ recentNames=[name,...recentNames.filter(s=>s!==name)].slice(0,5);
+ try{localStorage.setItem(recentKey,JSON.stringify(recentNames))}catch{}
+}
+function showDownloads(){
+ const recent=recentNames.length?'<b>最近点过保存的文件名</b><ul class="recentNames">'+recentNames.map(name=>'<li>'+esc(name)+'</li>').join('')+
+  '</ul><small>只记住本浏览器最近 5 个建议文件名。下载是否完成，请查看浏览器记录。</small>'+
+  '<button class="wide" id="forgetNames">清除记录（保留视频）</button>':'';
+ dialog('找回保存的视频',
+  '<p>打开手机的「文件管理」，搜索 <b>昊好剪</b>。也可以打开浏览器菜单，查看「下载」或「下载内容」。</p>'+
+  '<p>只点「导出」还没保存。请回到剪辑页，点绿色的「保存」按钮，再确认下载。下载的文件不一定出现在相册里。</p>'+
+  recent+'<button id="found" class="green">知道了</button>');
+ if(recent)bind('forgetNames',()=>{
+  recentNames=[];
+  try{localStorage.removeItem(recentKey)}catch{}
+  showDownloads();
+ });
+ bind('found',()=>modal.close());
+}
+function movieFilename(part,ext){
+ const d=new Date(),two=v=>String(v).padStart(2,'0');
+ const date=d.getFullYear()+two(d.getMonth()+1)+two(d.getDate());
+ const stamp=two(d.getHours())+two(d.getMinutes())+two(d.getSeconds());
+ const tag=part>=0?'第'+(part+1)+'段':clips.length>1?'合成':'视频';
+ return '昊好剪-'+tag+'-'+date+'-'+stamp+'.'+ext;
+}
+function output(preview){
+ if(!clips.length||!ready())return;
+ if(!preview&&clips.length>1)return pickExport();
+ return prepareMovie(-1,preview);
+}
+function pickExport(){
+ const rows=clips.map((c,i)=>{
+  const desc=prettyDuration(duration([c]))+(requestedParts.has(i)?' · 已点保存':'');
+  const poster=$('.tile[data-i="'+i+'"] img')?.src||c.poster;
+  return '<button class="partChoice" data-export-index="'+i+'"><img src="'+esc(poster)+'" alt=""><span>单独导出第 '+(i+1)+' 段<small>'+desc+'</small></span>'+icon('ChevronRight',22)+'</button>';
+ }).join('');
+ dialog('想怎么保存？',
+  '<section class="exportChoices"><h3>分开保存</h3><p>每段一个文件，保存后可继续下一段。</p>'+
+  '<div class="partList">'+rows+'</div>'+
+  '<h3>合在一起</h3><button id="mergeAll" class="outline wide">合成 1 个视频</button>'+
+  '<p class="joinDescription">共 '+clips.length+' 段，按当前顺序连起来 · '+prettyDuration(duration(clips))+'</p></section>');
+ for(const btn of $$('[data-export-index]')){
+  btn.onclick=()=>prepareMovie(Number(btn.dataset.exportIndex)).catch(fail);
+ }
+ bind('mergeAll',()=>prepareMovie(-1));
+}
+async function prepareMovie(part,preview=false){
+ const separate=part>=0, multi=clips.length>1;
+ const parts=separate?[clips[part]]:clips;
+ // Bound memory on phones. A split can create two different clips from one File.
+ if(!cache||cache.part!==part){
+  releaseMovie();
+  cache={...await renderMovie(parts,false,part),part};
+ }
+ const {file,url}=cache;
+ const ext=file.type==='video/mp4'?'mp4':'webm';
+ const filename=movieFilename(part,ext);
+ const label=separate?'第 '+(part+1)+' 段':multi?'合成视频':'视频';
+ const title=preview?(multi?'预览合成视频':'预览视频'):label+'已准备好';
+ const saveText='保存'+(separate||multi?label:'')+' '+ext.toUpperCase();
+ const size=prettyDuration(duration(parts))+' · '+(file.size/1048576).toFixed(1)+' MB';
+ const saveAs=typeof window.showSaveFilePicker==='function' && window.isSecureContext;
+ const find='在「文件管理」里搜「昊好剪」，或查浏览器的下载记录。';
+ dialog(title,'<section class="savePanel">'+
+  '<video controls playsinline '+(preview?'autoplay':'')+' src="'+url+'"></video>'+
+  '<div class="saveSummary">'+(multi&&!separate?clips.length+' 段合成 1 个视频 · ':'')+size+'</div>'+
+  (ext==='webm'?'<p>本次生成 WebM，部分相册可能无法播放。</p>':'')+
+  '<a class="green downloadAction" id="saveFilm" href="'+url+'" download="'+filename+'">'+icon('Download')+saveText+'</a>'+
+  '<div role="status" id="saveHint">还没保存，请点上面的绿色按钮。</div>'+
+  (separate?'<button id="nextPart" class="outline wide" hidden></button>':'')+
+  '<div class="locate"><strong>保存后去哪儿找？</strong><p id="findHint">'+find+'</p><div id="fileName">'+filename+'</div></div>'+
+  (saveAs?'<button id="saveAs" class="wide">自己选择保存位置</button>':'')+
+  '<div class="row">'+(multi?'<button id="pickExport">重选片段</button>':'')+'<button id="back">继续剪辑</button></div></section>');
+ const link=$('#saveFilm'),hint=$('#saveHint'),next=$('#nextPart');
+ const markRequest=(writtenName)=>{
+  requestedParts.add(part);
+  if(!writtenName||writtenName===filename)noteRequest(filename);
+  if(!separate||requestedParts.has(-1)||clips.every((_,i)=>requestedParts.has(i)))dirty=false;
+  hint.classList.add('requested');
+  hint.textContent=writtenName?'已写入你选择的位置。':'已请求下载。若有提示，请确认保存。';
+  $('#fileName').textContent=writtenName||filename;
+  $('#findHint').textContent=writtenName?'请到刚才选的文件夹里查找。':find;
+  link.textContent='再次下载 '+ext.toUpperCase();
+  link.classList.add('repeat');
+  if(!next)return;
+  let i=clips.findIndex((_,i)=>i>part&&!requestedParts.has(i));
+  if(i<0)i=clips.findIndex((_,i)=>!requestedParts.has(i));
+  if(i<0){
+   next.hidden=true;
+   hint.textContent+=' 每段都已点过保存，请核对 '+clips.length+' 个文件。';
+  }else{
+   next.textContent='继续导出第 '+(i+1)+' 段';
+   next.hidden=false;
+   bind('nextPart',()=>prepareMovie(i));
+  }
+ };
+ bind('saveFilm',()=>{if(!writingFile)markRequest()});
+ if(saveAs)bind('saveAs',async()=>{
+  if(writingFile)return;
+  writingFile=true;
+  const buttons=$$('#modal button');
+  buttons.forEach(btn=>btn.disabled=true);
+  link.removeAttribute('href');
+  try{
+   const handle=await window.showSaveFilePicker({suggestedName:filename,types:[{description:'视频',accept:{[file.type]:['.'+ext]}}]});
+   if(!modal.open||!link.isConnected)return;
+   hint.textContent='正在写入，请不要关闭页面…';
+   const stream=await handle.createWritable();
+   try{await stream.write(file);await stream.close()}catch(e){await stream.abort().catch(()=>{});throw e}
+   if(modal.open&&link.isConnected)markRequest(handle.name);
+  }catch(e){
+   hint.textContent=e.name==='AbortError'?'已取消另存，仍可点上方按钮下载。':'无法写入这个位置，请点上方按钮下载。';
+  }finally{
+   writingFile=false;
+   link.href=url;
+   buttons.forEach(btn=>btn.disabled=false);
+  }
+ });
+ if(multi)bind('pickExport',pickExport);
+ bind('back',()=>modal.close());
+}
+
+;
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const {min,len,clamp,time,parse,duration,size}=Edit;
@@ -1202,8 +1366,12 @@ function progress(title,canStop=true){
  if(canStop)bind('cancel',()=>{cancel.abort();$('#percent').textContent='正在取消…'});
  return {signal:cancel.signal,onProgress:t=>{if($('progress')){$('progress').value=t;$('#percent').textContent='已完成 '+Math.round(100*t)+'%'}}};
 }
-modal.oncancel=e=>{if(cancel){e.preventDefault();if($('#cancel'))cancel.abort()}};
+modal.oncancel=e=>{if(writingFile){e.preventDefault();return}if(cancel){e.preventDefault();if($('#cancel'))cancel.abort()}};
 function discardCache(){
+ requestedParts.clear();
+ releaseMovie();
+}
+function releaseMovie(){
  if(cache)URL.revokeObjectURL(cache.url);
  cache=null;
 }
@@ -1299,6 +1467,8 @@ async function posters(){
    cv.width=180;cv.height=shot.canvas.height;
    drawFrame(cv.getContext('2d'),shot.canvas,{...c,caption:''});
    tile.src=cv.toDataURL('image/jpeg',.8);
+   const choice=$('[data-export-index="'+i+'"] img');
+   if(choice&&tile.isConnected)choice.src=tile.src;
   }catch{/* 已有未裁切封面，预览不受影响。 */}
  }
 }
@@ -1351,6 +1521,7 @@ function split(){
  const c=current();if(!allowLeave())return;
  if(pos-c.start<min||c.end-pos<min)return notify('请先停在片段中间。');
  replace([{...c,end:pos,hold:0,anchor:c.anchor<pos?c.anchor:undefined},{...c,start:pos,fadeIn:false,anchor:c.anchor>=pos?c.anchor:undefined}],1);
+ notify('已分开。点「导出」，可以分段保存，也可以合成一个视频。');
 }
 function move(d){
  if(!allowLeave())return;
@@ -1512,7 +1683,7 @@ function showGuide(){
  '<p><b>2　从开头截 30 秒</b><br>点「设为开头」，再点「30 秒」，结尾自动选好。也可以点「自定义」填秒数，或照常手动设结尾。试听后点「保留这段」或「删除这段」。</p>'+
  '<p><b>3　加大字幕</b><br>点顶部「加字幕」，输入文字。点「大号」或「特大」看效果，满意后点「完成」。修改后可以点顶部箭头撤销。</p>'+
  '<p><b>4　接成一条</b><br>可以选多条视频，点缩略图再前移、后移。想接同一动作，在每段暂停并标记想留的画面，再点「逐帧找接点」。若是对话，请优先保留完整句子。</p>'+
- '<p><b>5　试听后保存</b><br>试听接缝会播放切点两边的画面和原声。配乐请在预览全部时听。导出只生成一个文件。关闭页面前请保存成片。</p><button id="got" class="green">知道了</button>');
+ '<p><b>5　试听后保存</b><br>试听接缝会播放切点两边的画面和原声。配乐请在预览全部时听。点「导出」后，可以分别选第 1 段、第 2 段，也可以选「合成 1 个视频」。准备好后还要点「保存」。</p><p><b>6　保存到哪里了？</b><br>先查浏览器的下载记录，或在手机「文件管理」里搜「昊好剪」。关闭页面前，请确认文件能打开。</p><button id="got" class="green">知道了</button>');
  bind('got',()=>modal.close());
 }
 function anchor(){
@@ -1541,13 +1712,14 @@ async function match(){
    modal.close();remember();clips=result.clips;select(joins.findIndex(j=>j.matched)+1);await seam()});
  });
 }
-async function renderMovie(parts,quick=false){
- const [width,height]=Edit.quality(clips,quick?768:maxSide);
- const task=progress(quick?'正在准备接缝试听':'正在合成一个视频');
+async function renderMovie(parts,quick=false,part=-1){
+ const [width,height]=Edit.quality(quick?clips:parts,quick?768:maxSide);
+ const task=progress(quick?'正在准备接缝试听':part>=0?'正在准备第 '+(part+1)+' 段':parts.length>1?'正在合成 1 个视频':'正在准备视频');
  let lock;
  try{
   try{lock=await navigator.wakeLock?.request('screen')}catch{}
-  const file=await exportMovie({clips:parts,width,height,...task,music:quick?null:music});
+  const soundtrack=part>0&&music?{...music,offset:duration(clips.slice(0,part))}:music;
+  const file=await exportMovie({clips:parts,width,height,...task,music:quick?null:soundtrack});
   return {url:URL.createObjectURL(file),file};
  }finally{cancel=null;if(lock)lock.release().catch(()=>{})}
 }
@@ -1556,21 +1728,13 @@ async function seam(){
  const k=index===0?1:index,l=clips[k-1],r=clips[k];
  const sample=await renderMovie([{...l,fadeIn:len(l)<=1.6&&l.fadeIn,start:Math.max(l.start,l.end-1.6)},{...r,hold:len(r)<=1.6?r.hold:0,end:Math.min(r.end,r.start+1.6)}],true);
  dialog('听第 '+k+' 段和第 '+(k+1)+' 段的接缝','<video src="'+sample.url+'" controls playsinline autoplay loop></video><p>循环播放两边各最多 1.6 秒，不加配乐。听听有没有少一个字，看看动作有没有跳。</p><button class="green" id="done">回去继续剪</button>');
- modal.addEventListener('close',()=>{URL.revokeObjectURL(sample.url);modal.innerHTML=''},{once:true});
+ modal.addEventListener('close',()=>{URL.revokeObjectURL(sample.url)},{once:true});
  bind('done',()=>modal.close());
 }
-async function output(preview){
- if(!clips.length||!ready())return;
- if(!cache)cache=await renderMovie(clips);
- const ext=cache.file.type==='video/mp4'?'mp4':'webm';
- const filename='昊好剪-'+new Date().toISOString().replace(/\D/g,'').slice(0,14)+'.'+ext;
- dialog(preview?'预览全部':'成片已做好','<video controls playsinline '+(preview?'autoplay':'')+' src="'+cache.url+'"></video>'+
- '<p>'+clips.length+' 个片段合成 1 个视频 · '+time(duration(clips),2)+' · '+(cache.file.size/1048576).toFixed(1)+' MB</p>'+
- (ext==='webm'?'<p>浏览器不支持本次 MP4 编码，已生成 WebM。部分相册和聊天软件无法播放。</p>':'')+
- '<a class="green" id="saveFilm" href="'+cache.url+'" download="'+filename+'">'+icon('Download')+'保存 '+ext.toUpperCase()+'</a><button id="back" class="wide">继续剪辑</button>');
- modal.addEventListener('close',()=>{modal.innerHTML=''},{once:true});
- bind('back',()=>modal.close());bind('saveFilm',()=>{dirty=false;$('#saveFilm').textContent='已请求下载，再保存一次'});
-}
+// A native close event may arrive after another dialog has already opened.
+modal.addEventListener('close',()=>{if(!modal.open&&modal.querySelector('video'))modal.innerHTML=''});
+bind('findVideos',showDownloads);
+$('#findVideos').hidden=false;
 bind('sharp',()=>{
  stop();
  const c=current();let chosen=c.sharp??0;
@@ -1656,7 +1820,7 @@ document.addEventListener('keydown',e=>{
  const action={ArrowLeft:'prev',ArrowRight:'next',i:'in',o:'out',' ':'play'}[e.key];
  if(action){e.preventDefault();$('#'+action).click()}
 });
-window.addEventListener('beforeunload',e=>{if(dirty||cancel){e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeunload',e=>{if(dirty||cancel||writingFile){e.preventDefault();e.returnValue=''}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 window.HaoJian.connect(async (files,sample)=>{
  try{

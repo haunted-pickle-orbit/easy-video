@@ -148,7 +148,7 @@ async function run() {
     assert.deepEqual(await order(), ['00:04.0', '00:15.8']);
     await at(7);
 
-    await act('#export');
+    await act('#export');await act('#mergeAll');
     await page.locator('#saveFilm').waitFor({ timeout: 120000 });
     await page.waitForFunction(() => document.querySelector('#modal video')?.readyState === 4);
     near(await page.locator('#modal video').evaluate(v => v.duration), 19.8, 0.03);

@@ -19,11 +19,11 @@
   <aside id="opening" hidden>
     <strong id="why">在微信里，建议先用浏览器打开</strong>
     <p id="how">点右上角「···」，选「在浏览器打开」，再选视频。找不到这个选项时，复制网址到 Chrome 或 Edge。</p>
-    <div class="row"><input id="address" readonly aria-label="昊好剪网址" value="https://haunted-pickle-orbit.github.io/easy-video/?v=0.2.0"><button id="copyLink">复制网址</button></div>
+    <div class="row"><input id="address" readonly aria-label="昊好剪网址" value="https://haunted-pickle-orbit.github.io/easy-video/?v=0.3.0"><button id="copyLink">复制网址</button></div>
     <small id="copied" role="status"></small>
   </aside>
   <p id="boot" role="status">正在打开剪辑工具… 若一直停在这里，请点右上角「···」，用浏览器打开。</p>
-  <noscript><style>#boot,#help,.hero,.primer{display:none}</style><h2>当前窗口无法运行剪辑工具</h2><p>请点右上角「···」，选择「在浏览器打开」，或将下方网址复制到新版 Chrome 或 Edge。</p><p style="overflow-wrap:anywhere">https://haunted-pickle-orbit.github.io/easy-video/?v=0.2.0</p></noscript>
+  <noscript><style>#boot,#help,.hero,.primer{display:none}</style><h2>当前窗口无法运行剪辑工具</h2><p>请点右上角「···」，选择「在浏览器打开」，或将下方网址复制到新版 Chrome 或 Edge。</p><p style="overflow-wrap:anywhere">https://haunted-pickle-orbit.github.io/easy-video/?v=0.3.0</p></noscript>
   <section id="watch" hidden>
     <div class="between"><strong>视频预览</strong><button id="endWatch">关闭预览</button></div>
     <video controls playsinline webkit-playsinline></video>
@@ -36,6 +36,7 @@
     <label class="picker alternate" id="singlePick">没弹出相册？从文件选一条<input type="file" id="singleFile" aria-label="从文件选一条视频"></label>
     <button id="demo" data-ico="CirclePlay">用一段课堂示例练习</button>
     <p class="local">可多选 · 只在本机处理 · 原视频不变</p>
+    <button id="findVideos" hidden>保存的视频在哪儿？</button>
   </div>
   <div class="primer">
     <b>不用拖准，点一下就行</b>

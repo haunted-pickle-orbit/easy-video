@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
 const txt = file=>read(file,'utf8').replace(/^\uFEFF/,'');
 const script=src=>'<script>\n'+src.replace(/<\/script/gi,'<\\/script')+'\n</script>';
-const scripts=['vendor/icons.js','src/sharpen.js','src/model.js','src/export.js','src/match.js','src/controls.js','src/app.js'];
+const scripts=['vendor/icons.js','src/sharpen.js','src/model.js','src/export.js','src/match.js','src/controls.js','src/save.js','src/app.js'];
 const html=txt('src/page.html')
   .replace('/*CSS*/',()=>txt('src/style.css'))
   .replace('/*DEMO*/',()=>read('practice/demo.mp4').toString('base64'))
