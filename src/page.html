@@ -12,18 +12,18 @@
 <body>
 <header><div class="bar">
 <h1><svg width="32" height="32" stroke="currentColor" viewBox="0 0 32 32" stroke-width="2.9" stroke-linecap="round" fill="none"><circle cx="7" cy="24" r="5"/><circle cx="25" cy="24" r="5"/><path d="M11 20 24 3M21 20 8 3"/></svg>昊好剪</h1>
-<div id="top" hidden><button class="icon" title="撤销上一步" id="undo" aria-label="撤销上一步" data-ico="Undo2"></button><button class="green" id="export">导出</button></div>
+<div id="top" hidden><button class="icon" title="撤销上一步" id="undo" aria-label="撤销上一步" data-ico="Undo2"></button><button id="captionShortcut">加字幕</button><button class="green" id="export">导出</button></div>
 <button id="help" data-ico="CircleHelp">怎么剪</button></div></header>
 <main>
 <section id="home">
   <aside id="opening" hidden>
     <strong id="why">在微信里，建议先用浏览器打开</strong>
     <p id="how">点右上角「···」，选「在浏览器打开」，再选视频。找不到这个选项时，复制网址到 Chrome 或 Edge。</p>
-    <div class="row"><input id="address" readonly aria-label="昊好剪网址" value="https://haunted-pickle-orbit.github.io/easy-video/?v=0.1.1"><button id="copyLink">复制网址</button></div>
+    <div class="row"><input id="address" readonly aria-label="昊好剪网址" value="https://haunted-pickle-orbit.github.io/easy-video/?v=0.2.0"><button id="copyLink">复制网址</button></div>
     <small id="copied" role="status"></small>
   </aside>
   <p id="boot" role="status">正在打开剪辑工具… 若一直停在这里，请点右上角「···」，用浏览器打开。</p>
-  <noscript><style>#boot,#help,.hero,.primer{display:none}</style><h2>当前窗口无法运行剪辑工具</h2><p>请点右上角「···」，选择「在浏览器打开」，或将下方网址复制到新版 Chrome 或 Edge。</p><p style="overflow-wrap:anywhere">https://haunted-pickle-orbit.github.io/easy-video/?v=0.1.1</p></noscript>
+  <noscript><style>#boot,#help,.hero,.primer{display:none}</style><h2>当前窗口无法运行剪辑工具</h2><p>请点右上角「···」，选择「在浏览器打开」，或将下方网址复制到新版 Chrome 或 Edge。</p><p style="overflow-wrap:anywhere">https://haunted-pickle-orbit.github.io/easy-video/?v=0.2.0</p></noscript>
   <section id="watch" hidden>
     <div class="between"><strong>视频预览</strong><button id="endWatch">关闭预览</button></div>
     <video controls playsinline webkit-playsinline></video>
@@ -31,7 +31,7 @@
   </section>
   <div class="hero">
     <h2>轻点几下，剪得刚刚好</h2>
-    <p>从相册选视频，暂停后点按钮微调。<br>前后多留一点，听清一句话再剪。</p>
+    <p>在想保留的地方暂停，点「设为开头」。<br>选好时长，试听后点「保留这段」。</p>
     <label class="green picker" id="choose" data-ico="Plus">选择视频<input type="file" id="files" accept="video/*" aria-label="选择视频" multiple></label>
     <label class="picker alternate" id="singlePick">没弹出相册？从文件选一条<input type="file" id="singleFile" aria-label="从文件选一条视频"></label>
     <button id="demo" data-ico="CirclePlay">用一段课堂示例练习</button>
@@ -56,8 +56,15 @@
   <div class="controls">
     <div class="nudge"><button data-n="-1">−1 秒</button><button data-n="-.1">−0.1 秒</button><button data-n=".1">+0.1 秒</button><button data-n="1">+1 秒</button></div>
     <div class="marks"><button id="in">设为开头<small></small></button><button id="out">设为结尾<small></small></button></div>
+    <div class="lengths" role="group" aria-label="从设好的开头选时长">
+      <div class="between"><span>从开头选时长</span><strong id="selectedTime" role="status"></strong></div>
+      <div class="lengthButtons">
+        <button data-length="10">10 秒</button><button data-length="30">30 秒</button><button data-length="60">1 分钟</button>
+        <button id="toEnd">到片尾</button><button id="customLength">自定义</button>
+      </div>
+    </div>
     <div class="apply"><button id="listen">试听选段</button><button id="keep" class="green">保留这段</button></div>
-    <div class="more"><button id="editTime">填写时间</button><button id="remove">删除这段</button><button id="split">在此分开</button></div>
+    <div class="more"><button id="editTime">填写起止时间</button><button id="remove">删除这段</button><button id="split">在此分开</button></div>
     <p id="tip" hidden></p>
   </div>
 </div>

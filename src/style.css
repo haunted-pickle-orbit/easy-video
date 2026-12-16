@@ -6,7 +6,8 @@ button:disabled{opacity:.38;cursor:default}button:active:not(:disabled){backgrou
 button svg,span svg{display:block;flex:none}header{background:white;border-bottom:1px solid #e9e9e4}
 .bar,#top,h1,.readout,.seqHeader,.tools,.details,.row,.between,.more,.diagram{display:flex;align-items:center}
 .bar,.readout,.seqHeader,.details,.between,.diagram{justify-content:space-between}
-.bar{max-width:1160px;margin:auto;height:61px;padding:0 12px}.bar h1{font-size:25px;gap:7px}#top{gap:18px}
+.bar{max-width:1160px;margin:auto;height:61px;padding:0 12px}.bar h1{font-size:25px;gap:7px}#top{gap:12px}
+#captionShortcut{border:1px solid #a8c5b4;color:var(--green);font-size:17px;min-height:39px;padding-inline:13px}
 #export{font-size:19px;padding:0 20px;min-height:39px}.icon{width:44px}.green,#editor .green{background:var(--green);color:white;border-color:var(--green)}
 .green:active:not(:disabled),#editor .green:active{background:#0d4c34}
 main{max-width:1160px;margin:auto}
@@ -33,7 +34,7 @@ main{max-width:1160px;margin:auto}
 .nudge,.marks,.apply{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .nudge{grid-template-columns:repeat(4,1fr);gap:7px}
 .nudge button,.marks button,.apply button,.outline{border:1.5px solid var(--pine);background:white;min-height:48px;font-size:18px;padding:0 2px}
-.marks,.apply{margin-top:clamp(16px,3.4vh,30px)}
+.marks,.apply{margin-top:14px}
 .marks button{flex-direction:column;gap:2px;min-height:74px;font-size:21px}
 .marks small{font-size:17px;color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
 .marks button.changed{background:#e3f2e9;border-color:var(--green)}
@@ -59,7 +60,7 @@ dialog video{display:block;max-height:45vh;max-height:45dvh;background:#111;widt
 progress{accent-color:var(--green)}.error{color:#a43a29}#filetitle{overflow-wrap:anywhere}
 @media(max-width:365px){.readout button{font-size:12px}.nudge button{font-size:16px}.marks button,.apply button{font-size:18px}.marks small{font-size:16px}.controls{padding-top:14px}.tools button{font-size:14px}.tools button svg{width:15px}}
 @media(min-width:650px){#editor{max-width:600px;margin:18px auto}.player{border-radius:12px}.bar{padding:0 22px}#screen{max-height:54vh}.controls,.sequence{padding-inline:0}.tile,#add{flex-basis:126px}}
-@media(min-width:960px){#editor{max-width:100%;margin:28px auto;padding:0 22px}.work{display:grid;grid-template-columns:1fr minmax(355px,34%);gap:28px}.controls{align-self:center;padding:0}.sequence{margin-top:22px}.seqHeader{padding:14px 0 9px}.marks,.apply{margin-top:25px}.readout button{font-size:16px}.tools button{flex:none;padding-inline:16px}.tools{gap:10px}.more{margin-top:14px}.tile,#add{height:86px;flex-basis:144px}}
+@media(min-width:960px){#editor{max-width:100%;margin:28px auto;padding:0 22px}.work{display:grid;grid-template-columns:1fr minmax(355px,34%);gap:28px}.controls{align-self:center;padding:0}.sequence{margin-top:22px}.seqHeader{padding:14px 0 9px}.marks,.apply{margin-top:18px}.readout button{font-size:16px}.tools button{flex:none;padding-inline:16px}.tools{gap:10px}.more{margin-top:14px}.tile,#add{height:86px;flex-basis:144px}}
 
 .smart{display:flex;gap:10px;margin-top:10px}.smart button{background:#e0eee6;color:var(--pine);flex:auto}#screen.tall{aspect-ratio:auto;height:clamp(250px,36vh,440px)}#strip{position:relative}#song{overflow-wrap:anywhere}
 @media(min-width:960px){#screen.tall{height:clamp(400px,54vh,600px)}.smart{max-width:500px}}
@@ -91,3 +92,39 @@ dialog .picker{display:inline-flex;margin:0}
 dialog:not([open]){display:none}
 dialog.compat[open]{display:block;background:white;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:25;box-shadow:0 0 0 110vmax #0b201b88;margin:0}
 body.blocked{overflow:hidden}body.blocked main,body.blocked header{pointer-events:none}
+#clock{text-decoration:underline;text-decoration-color:#95ada3;text-underline-offset:4px}
+.lengths{margin-top:15px}
+.lengths .between{margin:0 1px 8px;gap:5px;font-size:16px}
+#selectedTime{font-variant-numeric:tabular-nums;color:var(--green)}
+.lengthButtons,.sizeButtons,.extraLengths{display:grid;grid-template-columns:1fr 1fr 1.1fr 1.1fr 1.1fr;gap:6px}
+.lengthButtons button,.sizeButtons button,.extraLengths button{border:1px solid #a8c5b4;background:#fff;color:var(--pine);padding:0 1px;font-size:17px;min-height:46px}
+.lengthButtons [aria-pressed=true],.sizeButtons [aria-pressed=true]{background:#dff0e4;border-color:var(--green);color:#0e5b3c;box-shadow:inset 0 0 0 1px var(--green)}
+.extraLengths{grid-template-columns:repeat(3,1fr);margin-top:12px}
+dialog #seconds{font-size:21px;height:52px}
+#lengthResult,#lengthError{min-height:1.6em}
+#lengthError:empty{display:none}
+#captionPreview{display:block;margin:10px auto 12px;width:100%;max-height:31vh;max-height:31dvh;background:#101311;object-fit:contain;border-radius:9px}
+dialog #caption{font-size:18px;height:48px}
+.sizeButtons{grid-template-columns:repeat(4,1fr);margin-top:6px}
+.sizeButtons button:nth-child(1){font-size:15px}
+.sizeButtons button:nth-child(3){font-size:19px}
+.sizeButtons button:nth-child(4){font-size:21px}
+#allLabel{display:flex;align-items:center;min-height:42px;margin:4px 0}
+#captionAll{width:20px;height:20px;margin:0 7px 0 0;accent-color:var(--green)}
+#optionsTitle{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.optionsAudio{margin-top:12px;border-top:1px solid var(--line)}
+#err:empty{display:none}
+@media(max-width:380px){
+ #top{gap:6px}#captionShortcut{padding-inline:8px}#export{padding-inline:13px}
+ .lengthButtons{gap:4px}.lengthButtons button{font-size:16px}
+}
+@media(max-width:340px){
+ .bar{padding-inline:8px}.bar h1{font-size:20px}.lengthButtons button{font-size:15px}
+ .lengths .between,.more button{font-size:14px}
+ dialog{padding:16px}
+}
+@media(max-height:730px) and (max-width:650px){
+ .controls{padding-top:10px}.marks,.apply,.lengths{margin-top:10px}
+ .marks button{min-height:62px}.apply button{min-height:48px}
+ .lengths .between{margin-bottom:6px}
+}

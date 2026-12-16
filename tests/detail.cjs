@@ -40,4 +40,35 @@ assert.deepEqual(E.cut(fx,1,3,false).map(p=>[p.fadeIn,p.hold]),[[true,0],[false,
 assert.deepEqual(E.cut(fx,0,3,false).map(p=>[p.fadeIn,p.hold]),[[true,.48]]);
 assert.equal(E.parse('1:23.5'),83.5);
 assert(Number.isNaN(E.parse('0:61')));
-console.log('锐化范围、低对比度噪点、色差、画幅及剪切边界通过。');
+// Model full-width CJK characters, checking the transformed backing boxes as
+// well as the text. The same caption must keep its wrapping on export.
+const caption='今天我们一起读课文'.repeat(4);
+assert.equal(caption.length,36);
+for(const [width,height] of [[960,540],[540,960],[720,720]]){
+  let unit,x0,y0,measured=0;
+  const ctx={
+    canvas:{width,height},save(){},restore(){},
+    translate(x,y){x0=x;y0=y},scale(x,y){assert.equal(x,y);unit=x},
+    measureText(t){measured++;return {width:Array.from(t).length*100}},
+    fillRect(x,y,w,h){
+      const {width:W,height:H}=this.canvas;
+      assert.ok(x0+x*unit>=.05*W-1e-6 && x0+(x+w)*unit<=.95*W+1e-6);
+      assert.ok(y0+y*unit>=.08*H-1e-6 && y0+(y+h)*unit<=.92*H+1e-6);
+    },
+    fillText(s){this.lines.push(s)}
+  };
+  function draw(captionSize){
+    ctx.lines=[];
+    E.drawCaption(ctx,{caption,captionSize});
+    assert.equal(ctx.lines.join(''),caption);
+    return {unit,lines:ctx.lines};
+  }
+  const sizes=[0,1,2,3].map(draw);
+  for(let i=1;i<4;i++)assert.ok(sizes[i].unit>sizes[i-1].unit);
+  assert.deepEqual(draw(undefined),sizes[2]);
+  const calls=measured;
+  draw(2);assert.equal(measured,calls);
+  ctx.canvas={width:2*width,height:2*height};
+  sizes.forEach((s,i)=>assert.deepEqual(draw(i),{unit:2*s.unit,lines:s.lines}));
+}
+console.log('锐化、画幅、剪切、字幕字号、换行和安全边距通过。');

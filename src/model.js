@@ -33,7 +33,53 @@ const Edit = (() => {
     const k=Math.min(peak,limit,Math.sqrt(3840*2160/(w*h))*Math.max(w,h))/Math.max(w,h);
     return [w,h].map(x=>Math.max(2,2*Math.round(x*k/2)));
   }
-  return {quality,min,len,duration,clamp,cut,time,parse,size};
+  // Measure at the same font size on every canvas. Scale at paint time so the
+  // preview and a high resolution export break lines at the same characters.
+  const captionRatios=[.055,.072,.09,.11], captionLayouts=new WeakMap();
+  function drawCaption(ctx,clip){
+    const text=clip.caption;
+    if(!text)return;
+    const {width:w,height:h}=ctx.canvas;
+    const ratio=Number.isInteger(clip.captionSize)?captionRatios[clip.captionSize]||.09:.09;
+    ctx.save();
+    ctx.font='600 100px "Microsoft YaHei",sans-serif';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    let layout=captionLayouts.get(ctx);
+    if(!layout||layout.text!==text||layout.ratio!==ratio||layout.w!==w||layout.h!==h){
+      const measure=s=>ctx.measureText(s).width;
+      const scale=Math.min(w,h)*ratio/100;
+      const limit=w*.9/scale-80; // 5% side margins plus 0.4 em padding.
+      function wrap(width){
+        const lines=[];
+        let line='';
+        for(const ch of text){
+          if(line && measure(line+ch)>width){lines.push(line);line=''}
+          line+=ch;
+        }
+        return lines.concat(line);
+      }
+      let lines=wrap(limit);
+      // Avoid leaving only one Chinese character on the last line.
+      if(lines.length>1){
+        const balanced=wrap(Math.min(limit,measure(text)/lines.length+99));
+        if(balanced.length===lines.length)lines=balanced;
+      }
+      const unit=Math.min(scale,h*.84/(138*lines.length-6));
+      const rows=lines.map((line,i)=>({
+        line,width:Math.min(limit,measure(line)),y:-66-(lines.length-1-i)*138
+      }));
+      layout={text,ratio,w,h,unit,rows};
+      captionLayouts.set(ctx,layout);
+    }
+    ctx.translate(w/2,h*.92);
+    ctx.scale(layout.unit,layout.unit);
+    for(const {line,width,y} of layout.rows){
+      ctx.fillStyle='rgba(0,0,0,.70)';ctx.fillRect(-width/2-40,y-66,width+80,132);
+      ctx.fillStyle='white';ctx.fillText(line,0,y,width);
+    }
+    ctx.restore();
+  }
+  return {quality,min,len,duration,clamp,cut,time,parse,size,drawCaption};
 })();
 if(typeof module!=='undefined')module.exports=Edit;
 
@@ -57,21 +103,5 @@ function drawFrame(ctx,source,clip,elapsed=1){
     ctx.save();ctx.fillStyle='rgba(0,0,0,'+.075*(1-elapsed/.22)+')';ctx.fillRect(0,0,w,h);ctx.restore();
   }
   if(clip.sharp && w>240)Detail.apply(ctx,clip.sharp);
-  if(!clip.caption)return;
-  ctx.save();
-  const fs=Math.round(Math.min(w,h)*.055);
-  ctx.font='600 '+fs+'px "Microsoft YaHei",sans-serif';
-  ctx.textAlign='center';ctx.textBaseline='middle';
-  const lines=[''];
-  for(const ch of Array.from(clip.caption)){
-    if(ctx.measureText(lines[lines.length-1]+ch).width>w*.88)lines.push('');
-    lines[lines.length-1]+=ch;
-  }
-  lines.forEach((s,i)=>{
-    const y=h*.88-(lines.length-1-i)*fs*1.38;
-    const width=ctx.measureText(s).width+fs*.8;
-    ctx.fillStyle='rgba(0,0,0,.70)';ctx.fillRect((w-width)/2,y-fs*.66,width,fs*1.32);
-    ctx.fillStyle='white';ctx.fillText(s,w/2,y);
-  });
-  ctx.restore();
+  Edit.drawCaption(ctx,clip);
 }

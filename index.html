@@ -15,7 +15,8 @@ button:disabled{opacity:.38;cursor:default}button:active:not(:disabled){backgrou
 button svg,span svg{display:block;flex:none}header{background:white;border-bottom:1px solid #e9e9e4}
 .bar,#top,h1,.readout,.seqHeader,.tools,.details,.row,.between,.more,.diagram{display:flex;align-items:center}
 .bar,.readout,.seqHeader,.details,.between,.diagram{justify-content:space-between}
-.bar{max-width:1160px;margin:auto;height:61px;padding:0 12px}.bar h1{font-size:25px;gap:7px}#top{gap:18px}
+.bar{max-width:1160px;margin:auto;height:61px;padding:0 12px}.bar h1{font-size:25px;gap:7px}#top{gap:12px}
+#captionShortcut{border:1px solid #a8c5b4;color:var(--green);font-size:17px;min-height:39px;padding-inline:13px}
 #export{font-size:19px;padding:0 20px;min-height:39px}.icon{width:44px}.green,#editor .green{background:var(--green);color:white;border-color:var(--green)}
 .green:active:not(:disabled),#editor .green:active{background:#0d4c34}
 main{max-width:1160px;margin:auto}
@@ -42,7 +43,7 @@ main{max-width:1160px;margin:auto}
 .nudge,.marks,.apply{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .nudge{grid-template-columns:repeat(4,1fr);gap:7px}
 .nudge button,.marks button,.apply button,.outline{border:1.5px solid var(--pine);background:white;min-height:48px;font-size:18px;padding:0 2px}
-.marks,.apply{margin-top:clamp(16px,3.4vh,30px)}
+.marks,.apply{margin-top:14px}
 .marks button{flex-direction:column;gap:2px;min-height:74px;font-size:21px}
 .marks small{font-size:17px;color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
 .marks button.changed{background:#e3f2e9;border-color:var(--green)}
@@ -68,7 +69,7 @@ dialog video{display:block;max-height:45vh;max-height:45dvh;background:#111;widt
 progress{accent-color:var(--green)}.error{color:#a43a29}#filetitle{overflow-wrap:anywhere}
 @media(max-width:365px){.readout button{font-size:12px}.nudge button{font-size:16px}.marks button,.apply button{font-size:18px}.marks small{font-size:16px}.controls{padding-top:14px}.tools button{font-size:14px}.tools button svg{width:15px}}
 @media(min-width:650px){#editor{max-width:600px;margin:18px auto}.player{border-radius:12px}.bar{padding:0 22px}#screen{max-height:54vh}.controls,.sequence{padding-inline:0}.tile,#add{flex-basis:126px}}
-@media(min-width:960px){#editor{max-width:100%;margin:28px auto;padding:0 22px}.work{display:grid;grid-template-columns:1fr minmax(355px,34%);gap:28px}.controls{align-self:center;padding:0}.sequence{margin-top:22px}.seqHeader{padding:14px 0 9px}.marks,.apply{margin-top:25px}.readout button{font-size:16px}.tools button{flex:none;padding-inline:16px}.tools{gap:10px}.more{margin-top:14px}.tile,#add{height:86px;flex-basis:144px}}
+@media(min-width:960px){#editor{max-width:100%;margin:28px auto;padding:0 22px}.work{display:grid;grid-template-columns:1fr minmax(355px,34%);gap:28px}.controls{align-self:center;padding:0}.sequence{margin-top:22px}.seqHeader{padding:14px 0 9px}.marks,.apply{margin-top:18px}.readout button{font-size:16px}.tools button{flex:none;padding-inline:16px}.tools{gap:10px}.more{margin-top:14px}.tile,#add{height:86px;flex-basis:144px}}
 
 .smart{display:flex;gap:10px;margin-top:10px}.smart button{background:#e0eee6;color:var(--pine);flex:auto}#screen.tall{aspect-ratio:auto;height:clamp(250px,36vh,440px)}#strip{position:relative}#song{overflow-wrap:anywhere}
 @media(min-width:960px){#screen.tall{height:clamp(400px,54vh,600px)}.smart{max-width:500px}}
@@ -100,23 +101,59 @@ dialog .picker{display:inline-flex;margin:0}
 dialog:not([open]){display:none}
 dialog.compat[open]{display:block;background:white;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:25;box-shadow:0 0 0 110vmax #0b201b88;margin:0}
 body.blocked{overflow:hidden}body.blocked main,body.blocked header{pointer-events:none}
+#clock{text-decoration:underline;text-decoration-color:#95ada3;text-underline-offset:4px}
+.lengths{margin-top:15px}
+.lengths .between{margin:0 1px 8px;gap:5px;font-size:16px}
+#selectedTime{font-variant-numeric:tabular-nums;color:var(--green)}
+.lengthButtons,.sizeButtons,.extraLengths{display:grid;grid-template-columns:1fr 1fr 1.1fr 1.1fr 1.1fr;gap:6px}
+.lengthButtons button,.sizeButtons button,.extraLengths button{border:1px solid #a8c5b4;background:#fff;color:var(--pine);padding:0 1px;font-size:17px;min-height:46px}
+.lengthButtons [aria-pressed=true],.sizeButtons [aria-pressed=true]{background:#dff0e4;border-color:var(--green);color:#0e5b3c;box-shadow:inset 0 0 0 1px var(--green)}
+.extraLengths{grid-template-columns:repeat(3,1fr);margin-top:12px}
+dialog #seconds{font-size:21px;height:52px}
+#lengthResult,#lengthError{min-height:1.6em}
+#lengthError:empty{display:none}
+#captionPreview{display:block;margin:10px auto 12px;width:100%;max-height:31vh;max-height:31dvh;background:#101311;object-fit:contain;border-radius:9px}
+dialog #caption{font-size:18px;height:48px}
+.sizeButtons{grid-template-columns:repeat(4,1fr);margin-top:6px}
+.sizeButtons button:nth-child(1){font-size:15px}
+.sizeButtons button:nth-child(3){font-size:19px}
+.sizeButtons button:nth-child(4){font-size:21px}
+#allLabel{display:flex;align-items:center;min-height:42px;margin:4px 0}
+#captionAll{width:20px;height:20px;margin:0 7px 0 0;accent-color:var(--green)}
+#optionsTitle{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.optionsAudio{margin-top:12px;border-top:1px solid var(--line)}
+#err:empty{display:none}
+@media(max-width:380px){
+ #top{gap:6px}#captionShortcut{padding-inline:8px}#export{padding-inline:13px}
+ .lengthButtons{gap:4px}.lengthButtons button{font-size:16px}
+}
+@media(max-width:340px){
+ .bar{padding-inline:8px}.bar h1{font-size:20px}.lengthButtons button{font-size:15px}
+ .lengths .between,.more button{font-size:14px}
+ dialog{padding:16px}
+}
+@media(max-height:730px) and (max-width:650px){
+ .controls{padding-top:10px}.marks,.apply,.lengths{margin-top:10px}
+ .marks button{min-height:62px}.apply button{min-height:48px}
+ .lengths .between{margin-bottom:6px}
+}
 </style>
 </head>
 <body>
 <header><div class="bar">
 <h1><svg width="32" height="32" stroke="currentColor" viewBox="0 0 32 32" stroke-width="2.9" stroke-linecap="round" fill="none"><circle cx="7" cy="24" r="5"/><circle cx="25" cy="24" r="5"/><path d="M11 20 24 3M21 20 8 3"/></svg>昊好剪</h1>
-<div id="top" hidden><button class="icon" title="撤销上一步" id="undo" aria-label="撤销上一步" data-ico="Undo2"></button><button class="green" id="export">导出</button></div>
+<div id="top" hidden><button class="icon" title="撤销上一步" id="undo" aria-label="撤销上一步" data-ico="Undo2"></button><button id="captionShortcut">加字幕</button><button class="green" id="export">导出</button></div>
 <button id="help" data-ico="CircleHelp">怎么剪</button></div></header>
 <main>
 <section id="home">
   <aside id="opening" hidden>
     <strong id="why">在微信里，建议先用浏览器打开</strong>
     <p id="how">点右上角「···」，选「在浏览器打开」，再选视频。找不到这个选项时，复制网址到 Chrome 或 Edge。</p>
-    <div class="row"><input id="address" readonly aria-label="昊好剪网址" value="https://haunted-pickle-orbit.github.io/easy-video/?v=0.1.1"><button id="copyLink">复制网址</button></div>
+    <div class="row"><input id="address" readonly aria-label="昊好剪网址" value="https://haunted-pickle-orbit.github.io/easy-video/?v=0.2.0"><button id="copyLink">复制网址</button></div>
     <small id="copied" role="status"></small>
   </aside>
   <p id="boot" role="status">正在打开剪辑工具… 若一直停在这里，请点右上角「···」，用浏览器打开。</p>
-  <noscript><style>#boot,#help,.hero,.primer{display:none}</style><h2>当前窗口无法运行剪辑工具</h2><p>请点右上角「···」，选择「在浏览器打开」，或将下方网址复制到新版 Chrome 或 Edge。</p><p style="overflow-wrap:anywhere">https://haunted-pickle-orbit.github.io/easy-video/?v=0.1.1</p></noscript>
+  <noscript><style>#boot,#help,.hero,.primer{display:none}</style><h2>当前窗口无法运行剪辑工具</h2><p>请点右上角「···」，选择「在浏览器打开」，或将下方网址复制到新版 Chrome 或 Edge。</p><p style="overflow-wrap:anywhere">https://haunted-pickle-orbit.github.io/easy-video/?v=0.2.0</p></noscript>
   <section id="watch" hidden>
     <div class="between"><strong>视频预览</strong><button id="endWatch">关闭预览</button></div>
     <video controls playsinline webkit-playsinline></video>
@@ -124,7 +161,7 @@ body.blocked{overflow:hidden}body.blocked main,body.blocked header{pointer-event
   </section>
   <div class="hero">
     <h2>轻点几下，剪得刚刚好</h2>
-    <p>从相册选视频，暂停后点按钮微调。<br>前后多留一点，听清一句话再剪。</p>
+    <p>在想保留的地方暂停，点「设为开头」。<br>选好时长，试听后点「保留这段」。</p>
     <label class="green picker" id="choose" data-ico="Plus">选择视频<input type="file" id="files" accept="video/*" aria-label="选择视频" multiple></label>
     <label class="picker alternate" id="singlePick">没弹出相册？从文件选一条<input type="file" id="singleFile" aria-label="从文件选一条视频"></label>
     <button id="demo" data-ico="CirclePlay">用一段课堂示例练习</button>
@@ -149,8 +186,15 @@ body.blocked{overflow:hidden}body.blocked main,body.blocked header{pointer-event
   <div class="controls">
     <div class="nudge"><button data-n="-1">−1 秒</button><button data-n="-.1">−0.1 秒</button><button data-n=".1">+0.1 秒</button><button data-n="1">+1 秒</button></div>
     <div class="marks"><button id="in">设为开头<small></small></button><button id="out">设为结尾<small></small></button></div>
+    <div class="lengths" role="group" aria-label="从设好的开头选时长">
+      <div class="between"><span>从开头选时长</span><strong id="selectedTime" role="status"></strong></div>
+      <div class="lengthButtons">
+        <button data-length="10">10 秒</button><button data-length="30">30 秒</button><button data-length="60">1 分钟</button>
+        <button id="toEnd">到片尾</button><button id="customLength">自定义</button>
+      </div>
+    </div>
     <div class="apply"><button id="listen">试听选段</button><button id="keep" class="green">保留这段</button></div>
-    <div class="more"><button id="editTime">填写时间</button><button id="remove">删除这段</button><button id="split">在此分开</button></div>
+    <div class="more"><button id="editTime">填写起止时间</button><button id="remove">删除这段</button><button id="split">在此分开</button></div>
     <p id="tip" hidden></p>
   </div>
 </div>
@@ -421,7 +465,53 @@ const Edit = (() => {
     const k=Math.min(peak,limit,Math.sqrt(3840*2160/(w*h))*Math.max(w,h))/Math.max(w,h);
     return [w,h].map(x=>Math.max(2,2*Math.round(x*k/2)));
   }
-  return {quality,min,len,duration,clamp,cut,time,parse,size};
+  // Measure at the same font size on every canvas. Scale at paint time so the
+  // preview and a high resolution export break lines at the same characters.
+  const captionRatios=[.055,.072,.09,.11], captionLayouts=new WeakMap();
+  function drawCaption(ctx,clip){
+    const text=clip.caption;
+    if(!text)return;
+    const {width:w,height:h}=ctx.canvas;
+    const ratio=Number.isInteger(clip.captionSize)?captionRatios[clip.captionSize]||.09:.09;
+    ctx.save();
+    ctx.font='600 100px "Microsoft YaHei",sans-serif';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    let layout=captionLayouts.get(ctx);
+    if(!layout||layout.text!==text||layout.ratio!==ratio||layout.w!==w||layout.h!==h){
+      const measure=s=>ctx.measureText(s).width;
+      const scale=Math.min(w,h)*ratio/100;
+      const limit=w*.9/scale-80; // 5% side margins plus 0.4 em padding.
+      function wrap(width){
+        const lines=[];
+        let line='';
+        for(const ch of text){
+          if(line && measure(line+ch)>width){lines.push(line);line=''}
+          line+=ch;
+        }
+        return lines.concat(line);
+      }
+      let lines=wrap(limit);
+      // Avoid leaving only one Chinese character on the last line.
+      if(lines.length>1){
+        const balanced=wrap(Math.min(limit,measure(text)/lines.length+99));
+        if(balanced.length===lines.length)lines=balanced;
+      }
+      const unit=Math.min(scale,h*.84/(138*lines.length-6));
+      const rows=lines.map((line,i)=>({
+        line,width:Math.min(limit,measure(line)),y:-66-(lines.length-1-i)*138
+      }));
+      layout={text,ratio,w,h,unit,rows};
+      captionLayouts.set(ctx,layout);
+    }
+    ctx.translate(w/2,h*.92);
+    ctx.scale(layout.unit,layout.unit);
+    for(const {line,width,y} of layout.rows){
+      ctx.fillStyle='rgba(0,0,0,.70)';ctx.fillRect(-width/2-40,y-66,width+80,132);
+      ctx.fillStyle='white';ctx.fillText(line,0,y,width);
+    }
+    ctx.restore();
+  }
+  return {quality,min,len,duration,clamp,cut,time,parse,size,drawCaption};
 })();
 if(typeof module!=='undefined')module.exports=Edit;
 
@@ -445,23 +535,7 @@ function drawFrame(ctx,source,clip,elapsed=1){
     ctx.save();ctx.fillStyle='rgba(0,0,0,'+.075*(1-elapsed/.22)+')';ctx.fillRect(0,0,w,h);ctx.restore();
   }
   if(clip.sharp && w>240)Detail.apply(ctx,clip.sharp);
-  if(!clip.caption)return;
-  ctx.save();
-  const fs=Math.round(Math.min(w,h)*.055);
-  ctx.font='600 '+fs+'px "Microsoft YaHei",sans-serif';
-  ctx.textAlign='center';ctx.textBaseline='middle';
-  const lines=[''];
-  for(const ch of Array.from(clip.caption)){
-    if(ctx.measureText(lines[lines.length-1]+ch).width>w*.88)lines.push('');
-    lines[lines.length-1]+=ch;
-  }
-  lines.forEach((s,i)=>{
-    const y=h*.88-(lines.length-1-i)*fs*1.38;
-    const width=ctx.measureText(s).width+fs*.8;
-    ctx.fillStyle='rgba(0,0,0,.70)';ctx.fillRect((w-width)/2,y-fs*.66,width,fs*1.32);
-    ctx.fillStyle='white';ctx.fillText(s,w/2,y);
-  });
-  ctx.restore();
+  Edit.drawCaption(ctx,clip);
 }
 
 ;
@@ -964,6 +1038,121 @@ function drawFrame(ctx,source,clip,elapsed=1){
 })();
 
 ;
+// The two time marks are the source of truth. A duration changes only the end mark.
+function prettyDuration(seconds){
+ const ms=Math.round(seconds*1000);
+ const minutes=Math.floor(ms/60000),rest=(ms%60000)/1000;
+ if(!minutes)return rest+' 秒';
+ return rest?minutes+' 分 '+rest+' 秒':minutes+' 分钟';
+}
+function showDuration(){
+ const summary='已选 '+prettyDuration(b-a);
+ const label=$('#selectedTime');
+ if(label.dataset.seconds===String(b-a))return;
+ label.dataset.seconds=String(b-a);
+ label.textContent=summary;
+ for(const btn of $$('[data-length]')){
+  btn.setAttribute('aria-pressed',Math.abs(b-a-Number(btn.dataset.length))<.00001);
+ }
+}
+function chooseLength(seconds){
+ const end=current().end, available=end-a;
+ b=seconds>=available-.000001?end:a+seconds;
+ seek(b);
+ if(seconds>available+.000001)notify('只剩 '+prettyDuration(available)+'，已选到片尾。');
+ else $('#notice').hidden=true;
+}
+function lengthDialog(){
+ stop();
+ const available=current().end-a;
+ dialog('想截多长？',
+  '<p>从 '+time(a,2)+' 开始<br>最多可选 '+prettyDuration(available)+'</p>'+
+  '<label>输入秒数<input id="seconds" type="text" inputmode="decimal" placeholder="例如 90，就是 1 分 30 秒" autocomplete="off" enterkeyhint="done"></label>'+
+  '<div class="extraLengths">'+[2,3,5].map(n=>'<button data-minutes="'+n+'">'+n+' 分钟</button>').join('')+'</div>'+
+  '<p id="lengthResult" role="status">也可填小数，如 12.5 秒。</p>'+
+  '<p class="error" id="lengthError" role="alert"></p><button id="applyLength" class="green">选中这段</button>');
+ const input=$('#seconds');
+ function value(){
+  const s=input.value.trim().replace(/\s+/g,'').replace(/秒$/,'');
+  const t=s.match(/^(\d+)分(?:钟)?(\d+(?:[.,，。]\d+)?)?$/);
+  return t?Number(t[1])*60+parse(t[2]||0):parse(s);
+ }
+ function update(){
+  const seconds=value();
+  $('#lengthError').textContent='';
+  $('#lengthResult').textContent=!Number.isFinite(seconds)||seconds<min?'可填秒数或分秒，例如 90 或 1:30。':
+   seconds>available+.000001?'只剩 '+prettyDuration(available)+'，将选到片尾。':
+   '选取 '+prettyDuration(seconds)+'，结尾在 '+time(Math.min(current().end,a+seconds),2)+'。';
+ }
+ input.oninput=update;
+ input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#applyLength').click()}};
+ for(const btn of $$('[data-minutes]'))btn.onclick=()=>{input.value=Number(btn.dataset.minutes)*60;update()};
+ bind('applyLength',()=>{
+  const seconds=value();
+  if(!Number.isFinite(seconds)||seconds<min){
+   $('#lengthError').textContent='请输入有效时长，例如 30 或 12.5。';return;
+  }
+  modal.close();chooseLength(seconds);
+ });
+}
+
+// Both the top shortcut and the clip settings edit a draft until the user taps 完成.
+function captionFields(c){
+ return '<canvas id="captionPreview" aria-label="字幕画面预览"></canvas>'+
+  '<label>字幕内容（本段一直显示）<input id="caption" maxlength="36" value="'+esc(c.caption)+'" placeholder="在这里输入字幕"></label>'+
+  '<div>字幕大小</div><div class="sizeButtons" role="group" aria-label="字幕大小">'+
+  ['小号','中号','大号','特大'].map((text,i)=>'<button data-caption-size="'+i+'">'+text+'</button>').join('')+'</div>'+
+  (clips.length>1?'<label id="allLabel"><input type="checkbox" id="captionAll">所有片段用这个字号</label>':'');
+}
+function editCaption(c){
+ let captionSize=c.captionSize??2;
+ const cv=$('#captionPreview'), cc=cv.getContext('2d',{willReadFrequently:true});
+ const input=$('#caption'),rot=$('#rot'),uncrop=$('#uncrop');
+ const buttons=$$('[data-caption-size]');
+ function draft(){
+  return {...c,caption:input.value.trim(),captionSize,rotation:rot?+rot.value:c.rotation,alignment:uncrop?.checked?null:c.alignment};
+ }
+ function repaint(){
+  if(!modal.open||!cv.isConnected)return;
+  const clip=draft();
+  const [width,height]=Edit.quality(index===0?[clip,...clips.slice(1)]:clips,960);
+  if(cv.width!==width||cv.height!==height){cv.width=width;cv.height=height}
+  if(v.readyState>=2)drawFrame(cc,v,clip,pos-c.start);
+ }
+ function chooseSize(n){
+  captionSize=n;
+  buttons.forEach((btn,i)=>btn.setAttribute('aria-pressed',i===n));
+  repaint();
+ }
+ buttons.forEach((btn,i)=>btn.onclick=()=>chooseSize(i));
+ input.oninput=repaint;
+ if(rot)rot.onchange=repaint;
+ if(uncrop)uncrop.onchange=repaint;
+ v.addEventListener('loadeddata',repaint);
+ v.addEventListener('seeked',repaint);
+ modal.addEventListener('close',()=>{
+  v.removeEventListener('loadeddata',repaint);
+  v.removeEventListener('seeked',repaint);
+ },{once:true});
+ chooseSize(captionSize);
+ return function saveCaption(){
+  remember();
+  if($('#captionAll')?.checked)clips=clips.map(s=>({...s,captionSize}));
+  clips[index]=draft();
+ };
+}
+function captionShortcut(){
+ stop();
+ const c=current();
+ dialog('第 '+(index+1)+' 段 · 字幕',captionFields(c)+'<button class="green" id="saveOpt">完成</button>');
+ const saveCaption=editCaption(c);
+ bind('saveOpt',()=>{
+  saveCaption();modal.close();
+  select(index,{a,b,pos});
+ });
+}
+
+;
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const {min,len,clamp,time,parse,duration,size}=Edit;
@@ -1038,8 +1227,9 @@ function renderTime(){
  for(const [key,t] of [['a',a],['b',b],['pos',pos]])slider.style.setProperty('--'+key,100*(t-c.start)/len(c)+'%');
  $('#in small').textContent=time(a,3);$('#out small').textContent=time(b,3);
  $('#in').classList.toggle('changed',a!==c.start);$('#out').classList.toggle('changed',b!==c.end);
+ showDuration();
  $('#tip').hidden=!pending()&&!c.demo;
- $('#tip').textContent=pending()?'选中 '+(b-a).toFixed(2)+' 秒。试听后，点保留或删除。':'练习一下，把 4 秒到 7 秒的等待删掉。';
+ $('#tip').textContent=pending()?'试听满意，点「保留这段」就剪好了。':'练习时，试试点「10 秒」，再点「试听选段」。';
 }
 function stop(){
  playingTo=0;v.pause();$('#mode').hidden=true;
@@ -1089,6 +1279,8 @@ function drawStrip(){
  $('#anchor').textContent=c.anchor!=null?'已标记 '+time(c.anchor,2):'标记想留的画面';
  $('#match').disabled=clips.length<2;
  $('#undo').disabled=!undo.length;
+ $('#captionShortcut').hidden=false;
+ $('#captionShortcut').textContent=c.caption?'改字幕':'加字幕';
  $('#sharp').textContent='锐化 · '+sharpNames[c.sharp??0];
  $('#quality').textContent='画质 '+Edit.quality(clips,maxSide).join(' × ');
  posters();
@@ -1145,7 +1337,7 @@ function replace(replacements,which=0){
  if(clips.length)select(Math.min(index+which,clips.length-1));else home();
 }
 function home(){
- stop();job++;v.removeAttribute('src');v.load();$('#editor').hidden=true;$('#home').hidden=false;$('#top').hidden=!undo.length;$('#export').disabled=true;$('#help').hidden=!!undo.length;
+ stop();job++;v.removeAttribute('src');v.load();$('#editor').hidden=true;$('#home').hidden=false;$('#top').hidden=!undo.length;$('#export').disabled=true;$('#captionShortcut').hidden=true;$('#help').hidden=!!undo.length;
 }
 function apply(keep){
  stop();
@@ -1274,15 +1466,16 @@ function timeDialog(jump){
 }
 function options(){
  stop();const c=current();
- dialog('第 '+(index+1)+' 段','<p id="filetitle">'+esc(c.file.name)+'</p>'+
- '<label>画面字幕（本段一直显示）<input id="caption" maxlength="36" value="'+esc(c.caption)+'" placeholder="例如，学生分享"></label>'+
+ dialog('第 '+(index+1)+' 段 · 字幕与声音',captionFields(c)+
+ '<div class="optionsAudio">'+
  '<div class="row"><label>原声音量<input type="range" id="volume" min="0" max="1" step=".05" value="'+c.volume+'"></label>'+
  '<label>顺时针旋转<select id="rot">'+[0,90,180,270].map(n=>'<option '+(n===c.rotation?'selected':'')+' value="'+n+'">'+n+'°</option>').join('')+'</select></label></div>'+
  '<div class="row"><label id="pickMusic" class="outline picker">'+icon('Music')+'<span id="musicAction"></span><input type="file" id="music" accept="audio/*" aria-label="选择配乐"></label><button id="clearMusic">移除配乐</button></div>'+
  '<label id="bgLabel">整片配乐 · <span id="song"></span><input type="range" min="0" max=".8" step=".01" id="gain" value="'+(music?.volume??.1)+'"></label>'+
  (c.alignment?'<label><input type="checkbox" id="uncrop"> 恢复完整取景</label>':'')+'<label><input type="checkbox" id="freeze" '+(c.hold?'checked':'')+'> 结尾定格约半秒</label>'+
- '<p id="err" class="error"></p><button class="green" id="saveOpt">完成</button>'+
- '<div class="row"><button id="reuse">再取一段</button><button id="drop" class="error">移除本段</button></div>');
+ '<p id="err" class="error"></p></div><button class="green" id="saveOpt">完成</button>'+
+ '<div class="row"><button id="reuse">再取一段</button><button id="drop" class="error">移除本段</button></div><div id="optionsTitle">'+esc(c.file.name)+'</div>');
+ const saveCaption=editCaption(c);
  let nextMusic=music;
  function sync(){
   $('#musicAction').textContent=nextMusic?'更换配乐':'添加配乐';
@@ -1305,8 +1498,8 @@ function options(){
   finally{if(picker===$('#music')){btn.disabled=picker.disabled=false;sync()}}
  };
  bind('saveOpt',()=>{
-  remember();const vol=+$('#volume').value;
-  clips[index]={...c,caption:$('#caption').value.trim(),rotation:+$('#rot').value,volume:vol,muted:vol===0,alignment:$('#uncrop')?.checked?null:c.alignment,hold:$('#freeze').checked?(c.hold||.48):0};
+  saveCaption();const vol=+$('#volume').value;
+  clips[index]={...clips[index],volume:vol,muted:vol===0,hold:$('#freeze').checked?(c.hold||.48):0};
   music=nextMusic?{...nextMusic,volume:+$('#gain').value}:null;
   modal.close();select(index,{a,b,pos});
  });
@@ -1316,9 +1509,10 @@ function options(){
 function showGuide(){
  stop();
  dialog('想剪到哪儿，点到哪儿','<p><b>1　找位置</b><br>播放到附近，按暂停。停晚了点 −0.1 秒，停早了点 +0.1 秒。还想更准，按上一帧或下一帧。也可以点时间，直接跳转。</p>'+
- '<p><b>2　留精彩，删多余</b><br>先点「设为开头」，再找到另一个位置点「设为结尾」。试听后选「保留这段」或「删除这段」。点顶部箭头就能撤销。</p>'+
- '<p><b>3　接成一条</b><br>可以选多条视频，点缩略图再前移、后移。想接同一动作，在每段暂停并标记想留的画面，再点「逐帧找接点」。若是对话，请优先保留完整句子。</p>'+
- '<p><b>4　试听后保存</b><br>试听接缝会播放切点两边的画面和原声。配乐请在预览全部时听。导出只生成一个文件。关闭页面前请保存成片。</p><button id="got" class="green">知道了</button>');
+ '<p><b>2　从开头截 30 秒</b><br>点「设为开头」，再点「30 秒」，结尾自动选好。也可以点「自定义」填秒数，或照常手动设结尾。试听后点「保留这段」或「删除这段」。</p>'+
+ '<p><b>3　加大字幕</b><br>点顶部「加字幕」，输入文字。点「大号」或「特大」看效果，满意后点「完成」。修改后可以点顶部箭头撤销。</p>'+
+ '<p><b>4　接成一条</b><br>可以选多条视频，点缩略图再前移、后移。想接同一动作，在每段暂停并标记想留的画面，再点「逐帧找接点」。若是对话，请优先保留完整句子。</p>'+
+ '<p><b>5　试听后保存</b><br>试听接缝会播放切点两边的画面和原声。配乐请在预览全部时听。导出只生成一个文件。关闭页面前请保存成片。</p><button id="got" class="green">知道了</button>');
  bind('got',()=>modal.close());
 }
 function anchor(){
@@ -1433,6 +1627,7 @@ function fromPlan(text,items){
   if(Number.isInteger(r.sharp)&&r.sharp>=0&&r.sharp<=2)x.sharp=r.sharp;
   if(Number.isFinite(r.hold))x.hold=clamp(r.hold,0,2);
   if(typeof r.caption==='string')x.caption=r.caption.slice(0,36);
+  if(Number.isInteger(r.captionSize)&&r.captionSize>=0&&r.captionSize<=3)x.captionSize=r.captionSize;
   return x;
  });
 }
@@ -1447,6 +1642,10 @@ bind('plan',()=>{
  });
 });
 bind('help',showGuide);bind('guide',showGuide);
+bind('captionShortcut',captionShortcut);
+for(const btn of $$('[data-length]'))btn.onclick=()=>chooseLength(+btn.dataset.length);
+bind('toEnd',()=>chooseLength(current().end-a));
+bind('customLength',lengthDialog);
 for(const ev of ['dragover','drop'])document.addEventListener(ev,e=>{e.preventDefault();if(ev==='drop'&&!modal.open&&allowLeave())add(Array.from(e.dataTransfer.files)).catch(fail)});
 $$('[data-n]').forEach(x=>x.onclick=()=>seek(+((pos+Number(x.dataset.n)).toFixed(6))));
 for(const [key,fn] of Object.entries({undo:restore,prev:()=>stepFrame(-1),next:()=>stepFrame(1),clock:()=>timeDialog(true),

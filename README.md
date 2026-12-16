@@ -2,7 +2,7 @@
 
 用手机把几段本地视频剪成一条。暂停后可以按 0.1 秒或者按原视频的帧微调，省去反复拖动滑块。免费，无账号、无水印，无需服务器、AI 模型或密钥。
 
-[在手机浏览器打开](https://haunted-pickle-orbit.github.io/easy-video/?v=0.1.1) · [下载单文件离线版](https://github.com/haunted-pickle-orbit/easy-video/releases/latest/download/HaoJian.html)
+[在手机浏览器打开](https://haunted-pickle-orbit.github.io/easy-video/?v=0.2.0) · [下载单文件离线版](https://github.com/haunted-pickle-orbit/easy-video/releases/latest/download/HaoJian.html)
 
 **在微信里点开或扫码**，请先点右上角「···」，选「在浏览器打开」。找不到这个选项时，点「复制网址」，把网址粘贴到新版 Chrome 或 Edge。请在开始剪辑前换好浏览器，切换窗口不会带走已选视频。
 
@@ -12,10 +12,18 @@
 
 页面载入后，视频处理都在当前设备上完成，不上传素材或改动相册原件。关闭或刷新会丢掉未导出的编辑。
 
+## 想截 30 秒或放大字幕
+
+1. 想从哪里开始，播放到那里就暂停，点「设为开头」。
+2. 点「30 秒」，结尾会自动选好。例如从第 5 秒开始，结尾就是第 35 秒。试听满意后点「保留这段」。视频所剩时间不够时，会选到片尾并提示实际时长。
+3. 要截更长的片段，可以点「1 分钟」或「自定义」。自定义可选 2、3、5 分钟，也可以直接填写秒数，比如 90 就是 1 分 30 秒。想选到最后，点「到片尾」。上面的 ±1 秒和 ±0.1 秒只用来微调播放位置。
+4. 点顶部「加字幕」，输入文字，点「小号」「中号」「大号」「特大」看画面，满意后点「完成」。默认大号。多段视频可以勾选「所有片段用这个字号」，每段的字幕内容会保留。重新编辑可点顶部「改字幕」。字幕会在当前片段一直显示。
+5. 点「导出」，等合成结束再点「保存」。若另外打开了结尾定格，成片还会多出定格时间。
+
 ## 跟着示例剪一次
 
-1. 点「用一段课堂示例练习」。老师问完问题，画面里会出现 3 秒「等待举手」。
-2. 点「填写时间」，开头填 4，结尾填 7。点「试听选段」，确认只选中了等待。
+1. 点「用一段课堂示例练习」。这段示例共 22.8 秒，试用快捷时长可以选「10 秒」。要按下面的步骤删中段，请先保持整段不变。老师问完问题，画面里会出现 3 秒「等待举手」。
+2. 点「填写起止时间」，开头填 4，结尾填 7。点「试听选段」，确认只选中了等待。
 3. 点「删除这段」，再点「试听接缝」。老师问完就接上同学回答。如果少了半个字，点顶部撤销，重新选范围。
 4. 点「导出」再保存，得到一条约 19.8 秒的视频。示例用插画和合成朗读，没有真实师生影像。
 
@@ -36,7 +44,7 @@
 第2条 1.3秒到5秒
 ```
 
-也可粘贴由人或外部助手编排的 JSON。时间以各自原片秒数计，开始包含、结束不包含。示例中第一段保留 4 秒，第二段末帧停留 0.48 秒。工具不收发聊天内容，也不会自行将模糊描述转成时间。
+也可粘贴由人或外部助手编排的 JSON。时间以各自原片秒数计，开始包含、结束不包含。示例中第一段保留 4 秒，第二段末帧停留 0.48 秒。每一行可选填 caption 指定字幕、captionSize 指定字号，0 至 3 依次对应小号、中号、大号和特大。工具不收发聊天内容，也不会自行将模糊描述转成时间。
 
 ```json
 [{"source":1,"start":2,"end":6,"sharp":1},{"source":2,"start":1.3,"end":5,"hold":0.48}]
@@ -55,6 +63,8 @@
 
 ```sh
 node tests/detail.cjs
+node tests/duration.cjs
+node tests/captions.cjs
 node tests/startup.cjs
 node tests/picker.cjs
 node tests/controls.cjs
@@ -64,6 +74,6 @@ node tests/frames.cjs
 
 触屏测试会先等到浏览器发出文件选择请求，再送入示例。picker 默认测试 Edge 和 Chrome，可通过 BROWSER_CHANNEL 只测一种。startup 模拟微信标识、脚本加载延迟和缺少编码器等情况。自动测试不能替代真机的相册权限、微信内核与系统下载检查。
 
-[匹配](src/match.js) · [编码](src/export.js) · [锐化](src/sharpen.js) · [裁剪与排版](src/model.js)
+[时长和字幕控件](src/controls.js) · [匹配](src/match.js) · [编码](src/export.js) · [锐化](src/sharpen.js) · [裁剪与排版](src/model.js)
 
 内含 [Mediabunny 1.66.8 的原版浏览器包](https://www.npmjs.com/package/mediabunny/v/1.66.8)（[MPL 2.0](vendor/Mediabunny-LICENSE.txt)，[对应源文件](https://github.com/Vanilagy/mediabunny/tree/v1.66.8/src)）及 [Lucide](https://github.com/lucide-icons/lucide) 图标子集（[许可](vendor/Lucide-LICENSE.txt)）。练习素材中的插画来自同系列[昊好读](https://github.com/haunted-pickle-orbit/easy-ppt)。

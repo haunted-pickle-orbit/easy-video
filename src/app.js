@@ -72,8 +72,9 @@ function renderTime(){
  for(const [key,t] of [['a',a],['b',b],['pos',pos]])slider.style.setProperty('--'+key,100*(t-c.start)/len(c)+'%');
  $('#in small').textContent=time(a,3);$('#out small').textContent=time(b,3);
  $('#in').classList.toggle('changed',a!==c.start);$('#out').classList.toggle('changed',b!==c.end);
+ showDuration();
  $('#tip').hidden=!pending()&&!c.demo;
- $('#tip').textContent=pending()?'选中 '+(b-a).toFixed(2)+' 秒。试听后，点保留或删除。':'练习一下，把 4 秒到 7 秒的等待删掉。';
+ $('#tip').textContent=pending()?'试听满意，点「保留这段」就剪好了。':'练习时，试试点「10 秒」，再点「试听选段」。';
 }
 function stop(){
  playingTo=0;v.pause();$('#mode').hidden=true;
@@ -123,6 +124,8 @@ function drawStrip(){
  $('#anchor').textContent=c.anchor!=null?'已标记 '+time(c.anchor,2):'标记想留的画面';
  $('#match').disabled=clips.length<2;
  $('#undo').disabled=!undo.length;
+ $('#captionShortcut').hidden=false;
+ $('#captionShortcut').textContent=c.caption?'改字幕':'加字幕';
  $('#sharp').textContent='锐化 · '+sharpNames[c.sharp??0];
  $('#quality').textContent='画质 '+Edit.quality(clips,maxSide).join(' × ');
  posters();
@@ -179,7 +182,7 @@ function replace(replacements,which=0){
  if(clips.length)select(Math.min(index+which,clips.length-1));else home();
 }
 function home(){
- stop();job++;v.removeAttribute('src');v.load();$('#editor').hidden=true;$('#home').hidden=false;$('#top').hidden=!undo.length;$('#export').disabled=true;$('#help').hidden=!!undo.length;
+ stop();job++;v.removeAttribute('src');v.load();$('#editor').hidden=true;$('#home').hidden=false;$('#top').hidden=!undo.length;$('#export').disabled=true;$('#captionShortcut').hidden=true;$('#help').hidden=!!undo.length;
 }
 function apply(keep){
  stop();
@@ -308,15 +311,16 @@ function timeDialog(jump){
 }
 function options(){
  stop();const c=current();
- dialog('第 '+(index+1)+' 段','<p id="filetitle">'+esc(c.file.name)+'</p>'+
- '<label>画面字幕（本段一直显示）<input id="caption" maxlength="36" value="'+esc(c.caption)+'" placeholder="例如，学生分享"></label>'+
+ dialog('第 '+(index+1)+' 段 · 字幕与声音',captionFields(c)+
+ '<div class="optionsAudio">'+
  '<div class="row"><label>原声音量<input type="range" id="volume" min="0" max="1" step=".05" value="'+c.volume+'"></label>'+
  '<label>顺时针旋转<select id="rot">'+[0,90,180,270].map(n=>'<option '+(n===c.rotation?'selected':'')+' value="'+n+'">'+n+'°</option>').join('')+'</select></label></div>'+
  '<div class="row"><label id="pickMusic" class="outline picker">'+icon('Music')+'<span id="musicAction"></span><input type="file" id="music" accept="audio/*" aria-label="选择配乐"></label><button id="clearMusic">移除配乐</button></div>'+
  '<label id="bgLabel">整片配乐 · <span id="song"></span><input type="range" min="0" max=".8" step=".01" id="gain" value="'+(music?.volume??.1)+'"></label>'+
  (c.alignment?'<label><input type="checkbox" id="uncrop"> 恢复完整取景</label>':'')+'<label><input type="checkbox" id="freeze" '+(c.hold?'checked':'')+'> 结尾定格约半秒</label>'+
- '<p id="err" class="error"></p><button class="green" id="saveOpt">完成</button>'+
- '<div class="row"><button id="reuse">再取一段</button><button id="drop" class="error">移除本段</button></div>');
+ '<p id="err" class="error"></p></div><button class="green" id="saveOpt">完成</button>'+
+ '<div class="row"><button id="reuse">再取一段</button><button id="drop" class="error">移除本段</button></div><div id="optionsTitle">'+esc(c.file.name)+'</div>');
+ const saveCaption=editCaption(c);
  let nextMusic=music;
  function sync(){
   $('#musicAction').textContent=nextMusic?'更换配乐':'添加配乐';
@@ -339,8 +343,8 @@ function options(){
   finally{if(picker===$('#music')){btn.disabled=picker.disabled=false;sync()}}
  };
  bind('saveOpt',()=>{
-  remember();const vol=+$('#volume').value;
-  clips[index]={...c,caption:$('#caption').value.trim(),rotation:+$('#rot').value,volume:vol,muted:vol===0,alignment:$('#uncrop')?.checked?null:c.alignment,hold:$('#freeze').checked?(c.hold||.48):0};
+  saveCaption();const vol=+$('#volume').value;
+  clips[index]={...clips[index],volume:vol,muted:vol===0,hold:$('#freeze').checked?(c.hold||.48):0};
   music=nextMusic?{...nextMusic,volume:+$('#gain').value}:null;
   modal.close();select(index,{a,b,pos});
  });
@@ -350,9 +354,10 @@ function options(){
 function showGuide(){
  stop();
  dialog('想剪到哪儿，点到哪儿','<p><b>1　找位置</b><br>播放到附近，按暂停。停晚了点 −0.1 秒，停早了点 +0.1 秒。还想更准，按上一帧或下一帧。也可以点时间，直接跳转。</p>'+
- '<p><b>2　留精彩，删多余</b><br>先点「设为开头」，再找到另一个位置点「设为结尾」。试听后选「保留这段」或「删除这段」。点顶部箭头就能撤销。</p>'+
- '<p><b>3　接成一条</b><br>可以选多条视频，点缩略图再前移、后移。想接同一动作，在每段暂停并标记想留的画面，再点「逐帧找接点」。若是对话，请优先保留完整句子。</p>'+
- '<p><b>4　试听后保存</b><br>试听接缝会播放切点两边的画面和原声。配乐请在预览全部时听。导出只生成一个文件。关闭页面前请保存成片。</p><button id="got" class="green">知道了</button>');
+ '<p><b>2　从开头截 30 秒</b><br>点「设为开头」，再点「30 秒」，结尾自动选好。也可以点「自定义」填秒数，或照常手动设结尾。试听后点「保留这段」或「删除这段」。</p>'+
+ '<p><b>3　加大字幕</b><br>点顶部「加字幕」，输入文字。点「大号」或「特大」看效果，满意后点「完成」。修改后可以点顶部箭头撤销。</p>'+
+ '<p><b>4　接成一条</b><br>可以选多条视频，点缩略图再前移、后移。想接同一动作，在每段暂停并标记想留的画面，再点「逐帧找接点」。若是对话，请优先保留完整句子。</p>'+
+ '<p><b>5　试听后保存</b><br>试听接缝会播放切点两边的画面和原声。配乐请在预览全部时听。导出只生成一个文件。关闭页面前请保存成片。</p><button id="got" class="green">知道了</button>');
  bind('got',()=>modal.close());
 }
 function anchor(){
@@ -467,6 +472,7 @@ function fromPlan(text,items){
   if(Number.isInteger(r.sharp)&&r.sharp>=0&&r.sharp<=2)x.sharp=r.sharp;
   if(Number.isFinite(r.hold))x.hold=clamp(r.hold,0,2);
   if(typeof r.caption==='string')x.caption=r.caption.slice(0,36);
+  if(Number.isInteger(r.captionSize)&&r.captionSize>=0&&r.captionSize<=3)x.captionSize=r.captionSize;
   return x;
  });
 }
@@ -481,6 +487,10 @@ bind('plan',()=>{
  });
 });
 bind('help',showGuide);bind('guide',showGuide);
+bind('captionShortcut',captionShortcut);
+for(const btn of $$('[data-length]'))btn.onclick=()=>chooseLength(+btn.dataset.length);
+bind('toEnd',()=>chooseLength(current().end-a));
+bind('customLength',lengthDialog);
 for(const ev of ['dragover','drop'])document.addEventListener(ev,e=>{e.preventDefault();if(ev==='drop'&&!modal.open&&allowLeave())add(Array.from(e.dataTransfer.files)).catch(fail)});
 $$('[data-n]').forEach(x=>x.onclick=()=>seek(+((pos+Number(x.dataset.n)).toFixed(6))));
 for(const [key,fn] of Object.entries({undo:restore,prev:()=>stepFrame(-1),next:()=>stepFrame(1),clock:()=>timeDialog(true),
